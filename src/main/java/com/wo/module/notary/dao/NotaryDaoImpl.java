@@ -208,7 +208,7 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 		sb.append("          WHERE d2.PARAMETER_CODE = :notaryCategoryHeader ");
 		sb.append("            AND INSTR(',' || NVL(ct.NOTARY_CATEGORIES, ct.NOTARY_CATEGORY) || ',', ");
 		sb.append("                ',' || d2.PARAMETER_DTL_CODE || ',') > 0), ");
-		sb.append("        ct.NOTARY_CATEGORIES ");
+		sb.append("        ct.NOTARY_CATEGORIES, ct.KTP_NO, ct.KETERANGAN_UPDATED ");
 		sb.append("   FROM WO_MST_NOTARY ct ");
 		sb.append("        INNER JOIN WO_MST_PARAMETER_DTL dtl ON ct.NOTARY_CATEGORY = dtl.PARAMETER_DTL_CODE ");
 		sb.append("        AND dtl.PARAMETER_CODE = :notaryCategoryHeader ");
@@ -302,6 +302,12 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 				}
 				if (obj.length > 35 && obj[35] != null) {
 					data.setNotaryCategories(obj[35].toString());
+				}
+				if (obj.length > 36 && obj[36] != null) {
+					data.setKtpNo(obj[36].toString());
+				}
+				if (obj.length > 37 && obj[37] != null) {
+					data.setKeteranganUpdated(obj[37].toString());
 				}
 				
 				//Long notaryId = MathUtil.returnIdObjectToLong(obj[0]);

@@ -203,7 +203,26 @@
 		</p:dialog>
 
 		<p:dialog id="dlgPerpanjangan" widgetVar="dlgPerpanjangan" header="Pilih Notaris"
-			modal="true" resizable="false" closable="true" width="800" appendTo="@form">
+			modal="true" resizable="false" closable="true" width="900" appendTo="@form">
+			<div class="row" style="margin-bottom:10px;">
+				<div class="col-lg-8">
+					<div class="form-group">
+						<label class="tl-label">Nama Notaris</label>
+						<p:inputText id="pickerNotaryName" styleClass="form-control"
+							value="#{notaryBean.pickerNotaryName}" />
+					</div>
+				</div>
+				<div class="col-lg-4" style="padding-top:24px;">
+					<p:commandButton value="Cari" process="@this form:pickerNotaryName"
+						actionListener="#{notaryBean.searchPicker}"
+						update="form:tablePerpanjangan"
+						styleClass="btn btn-success tl-label" />
+					<p:commandButton value="Reset" process="@this"
+						actionListener="#{notaryBean.resetPicker}"
+						update="form:pickerNotaryName form:tablePerpanjangan"
+						styleClass="btn btn-default btn-flat tl-label" />
+				</div>
+			</div>
 			<p:dataTable id="tablePerpanjangan" var="vo"
 				value="#{notaryBean.perpanjanganList}"
 				selection="#{notaryBean.selectedNotary}"
@@ -212,7 +231,9 @@
 				rowStyleClass="#{notaryBean.selectedNotary != null and notaryBean.selectedNotary.notaryId eq vo.notaryId ? 'notary-selected-row' : null}"
 				emptyMessage="#{msg.textNodata}"
 				paginator="true" rows="10"
-				paginatorAlwaysVisible="false">
+				paginatorAlwaysVisible="true"
+				paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+				rowsPerPageTemplate="5,10,20">
 				<p:ajax event="rowSelect" global="false"
 					listener="#{notaryBean.onPickerRowSelect}"
 					process="form:tablePerpanjangan"
@@ -232,6 +253,9 @@
 				</p:column>
 				<p:column headerText="Email">
 					<h:outputLabel value="#{vo.email}" />
+				</p:column>
+				<p:column headerText="Keterangan">
+					<h:outputLabel value="#{vo.note}" />
 				</p:column>
 			</p:dataTable>
 			<div class="filter-tools" style="margin-top:10px;">

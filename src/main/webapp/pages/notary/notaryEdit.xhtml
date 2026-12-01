@@ -41,9 +41,30 @@
 			    min-height: 38px;
 			    border: 1px solid #ccc;
 			}
-			#form\:notaryLampiranPanel .form-group.required > label:after {
+			#form\:notaryLampiranPanel .form-group.required > label:after,
+			#form\:notaryPerpanjanganPanel .form-group.required > label:after {
 			    content: " *";
 			    color: #dd4b39;
+			}
+			.notary-help-text {
+			    color: #0070c0 !important;
+			    font-size: 12px;
+			    font-weight: normal;
+			    margin: 4px 0 8px 200px;
+			    clear: both;
+			    display: block;
+			}
+			.notary-label-help {
+			    color: #0070c0 !important;
+			    font-size: 12px;
+			    font-weight: normal;
+			    display: block;
+			    margin: 2px 0 8px 0;
+			}
+			.notary-upload-panel .has-file > label,
+			.notary-upload-panel .has-file label.tl-label,
+			.lampiran-uploaded {
+			    color: #1e7e34 !important;
 			}
 		</style>
 		<script type="text/javascript">
@@ -63,6 +84,10 @@
 					continue;
 				}
 				el.style.display = (key === tab) ? 'block' : 'none';
+			}
+			var footer = document.getElementById('form:notaryFooterActions');
+			if (footer) {
+				footer.style.display = (tab === 'form') ? '' : 'none';
 			}
 		}
 		//]]>
@@ -92,15 +117,16 @@
 			<p:growl id="messages" rendered="true" />
 				<div class="row">
 					<h:panelGroup id="notaryTabButtons" layout="block" styleClass="col-lg-12" style="margin-bottom:10px;">
-						<p:commandButton value="Form" process="notaryFormPanel" update="notaryTabButtons"
+						<p:commandButton value="Form" process="notaryFormPanel" update="notaryTabButtons notaryFooterActions"
 							actionListener="#{notaryEditBean.openFormTab}"
 							oncomplete="notaryShowTab('form')"
-							styleClass="#{(not notaryEditBean.showLampiranTab and not notaryEditBean.showLampiranPerpanjanganTab) ? 'btn btn-primary' : 'btn btn-default'}" />
-						<p:commandButton value="Lampiran" process="notaryFormPanel" update="notaryTabButtons"
+							styleClass="#{notaryEditBean.formTabActive ? 'btn btn-primary' : 'btn btn-default'}" />
+						<p:commandButton value="Lampiran" process="notaryFormPanel" update="notaryTabButtons notaryFooterActions"
+							rendered="#{not notaryEditBean.pengajuanPerpanjangan}"
 							actionListener="#{notaryEditBean.openLampiranTab}"
 							oncomplete="notaryShowTab('lampiran')"
 							styleClass="#{notaryEditBean.showLampiranTab ? 'btn btn-primary' : 'btn btn-default'}" />
-						<p:commandButton value="Lampiran Perpanjangan" process="notaryFormPanel" update="notaryTabButtons"
+						<p:commandButton value="Lampiran Perpanjangan" process="notaryFormPanel" update="notaryTabButtons notaryFooterActions"
 							rendered="#{notaryEditBean.pengajuanPerpanjangan}"
 							actionListener="#{notaryEditBean.openLampiranPerpanjanganTab}"
 							oncomplete="notaryShowTab('perpanjangan')"
@@ -127,23 +153,25 @@
 					
 					<div class="col-lg-12">
 						<div class="form-group required">
-							<label class="control-label tl-label" tl="area"><p:outputLabel
-									value="#{msg.formNotaryArea}" for="area" /></label>								
-							<p:inputText style="width:100%" styleClass="form-control" id="area" value="#{notaryEditBean.notary.area}" readonly="#{notaryEditBean.fieldReadOnly}"/>
-							<p:message for="area"/>
-						</div>
-					</div>
-					
-					
-					
-					
-					<div class="col-lg-12">
-						<div class="form-group required">
 							<label class="tl-label" tl="notaryName"><p:outputLabel
 									value="#{msg.formNotaryNotarisName}" for="notaryName" /></label>								
 							<p:inputText id="notaryName" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.notaryName}" />
 							<p:message for="notaryName"/>
+							<span class="notary-help-text">Diisi sesuai nama pada KTP tanpa mencantumkan gelar</span>
+						</div>
+					</div>
+
+					<div class="col-lg-12">
+						<div class="form-group #{notaryEditBean.pengajuanNotarisBaru ? 'required' : ''}">
+							<label class="tl-label" tl="ktpNo"><p:outputLabel
+									value="No. KTP" for="ktpNo" /></label>
+							<p:inputText id="ktpNo" styleClass="form-control" maxlength="16"
+								readonly="#{notaryEditBean.fieldReadOnly or not notaryEditBean.pengajuanNotarisBaru}"
+								value="#{notaryEditBean.notary.ktpNo}"
+								onkeypress="return event.charCode &gt;= 48 &amp;&amp; event.charCode &lt;= 57" />
+							<p:message for="ktpNo"/>
+							<span class="notary-help-text">Diisi sesuai nama NIK pada KTP</span>
 						</div>
 					</div>
 					
@@ -154,6 +182,7 @@
 							<p:inputTextarea id="address" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.address}" />
 							<p:message for="address"/>
+							<span class="notary-help-text">Diisi sesuai alamat yang tercantum pada Surat Pengajuan Notaris Rekanan</span>
 						</div>
 					</div>
 				
@@ -164,6 +193,7 @@
 							<p:inputText id="telpNo" maxlength="20" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.phoneNo}" />
 							<p:message for="telpNo"/>
+							<span class="notary-help-text">Diisi sesuai No. Telp yang tercantum pada Surat Pengajuan Notaris Rekanan</span>
 						</div>
 					</div>
 					
@@ -184,6 +214,7 @@
 							<p:inputText id="email" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.email}" />
 							<p:message for="email"/>
+							<span class="notary-help-text">Diisi sesuai dengan alamat email yang tercantum pada Surat Pengajuan Notaris Rekanan</span>
 						</div>
 					</div>
 					
@@ -194,6 +225,7 @@
 							<p:inputText id="mobileNo" styleClass="form-control" maxlength="20" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.mobileNo}" />
 							<p:message for="mobileNo"/>
+							<span class="notary-help-text">Diisi sesuai dengan No. HP yang tercantum pada Surat Pengajuan Notaris Rekanan</span>
 						</div>
 					</div>
 					
@@ -204,6 +236,7 @@
 							<p:inputText id="workArea" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.workArea}" />
 							<p:message for="workArea"/>
+							<span class="notary-help-text">Diisi sesuai dengan wilayah kerja yang tercantum pada SK PPAT</span>
 						</div>
 					</div>
 					
@@ -214,6 +247,9 @@
 							<p:inputTextarea id="note" styleClass="form-control" readonly="#{notaryEditBean.fieldReadOnly}"
 							value="#{notaryEditBean.notary.note}" />
 							<p:message for="note"/>
+							<span class="notary-help-text">Diisi dengan tanggal :</span>
+							<span class="notary-help-text">1. Peninjauan kembali FDD AP Assessment</span>
+							<span class="notary-help-text">2. Pengisian TPAC PDP</span>
 						</div>
 					</div>
 					
@@ -221,13 +257,14 @@
 						<div class="form-group required">
 							<label class="tl-label" tl="tanggalPensiun"><p:outputLabel
 									value="Tanggal Pensiun" for="tanggalPensiun" /></label>
+							<span class="notary-label-help">Diisi berdasarkan tanggal pensiun pada SK PPAT</span>
 							<p:calendar id="tanggalPensiun" styleClass="form-control-datepicker-wrap" maxlength="11"
 								value="#{notaryEditBean.notary.tanggalPensiun}" autocomplete="off"
 								pattern="#{notaryEditBean.inputDateFormat}"
 								locale="#{notaryEditBean.inputDateLocale}"
 								disabled="#{notaryEditBean.fieldReadOnly}" />
 							<p:message for="tanggalPensiun"/>
-							<div class="help-block">Diisi berdasarkan tanggal pensiun pada SK PPAT</div>
+							<span class="notary-help-text">Diisi sesuai dengan tanggal yang tercantum pada SK Notaris dan SK PPAT</span>
 						</div>
 					</div>
 
@@ -241,8 +278,21 @@
 								locale="#{notaryEditBean.inputDateLocale}"
 								disabled="#{notaryEditBean.isViewOnly}" />
 							<p:message for="tanggalBerakhirPks"/>
+							<span class="notary-help-text">Diisi sesuai dengan tanggal berakhirnya Perjanjian Kerjasama dengan Notaris</span>
 						</div>
 					</div>
+
+					<h:panelGroup layout="block" styleClass="col-lg-12"
+						rendered="#{notaryEditBean.pengajuanUpdateDokumen or notaryEditBean.isViewOnly or not empty notaryEditBean.notary.keteranganUpdated}">
+						<div class="form-group #{notaryEditBean.pengajuanUpdateDokumen and not notaryEditBean.isViewOnly ? 'required' : ''}">
+							<label class="tl-label" tl="keteranganUpdated"><p:outputLabel
+									value="Keterangan Updated / Perubahan" for="keteranganUpdated" /></label>
+							<p:inputTextarea id="keteranganUpdated" styleClass="form-control" rows="3"
+								readonly="#{not notaryEditBean.pengajuanUpdateDokumen or notaryEditBean.isViewOnly}"
+								value="#{notaryEditBean.notary.keteranganUpdated}" />
+							<p:message for="keteranganUpdated"/>
+						</div>
+					</h:panelGroup>
 					
 					<div class="col-lg-12">
 						<div class="form-group">
@@ -295,12 +345,12 @@
 				<h:panelGroup id="notaryLampiranPanel" layout="block" styleClass="notary-upload-panel" style="#{notaryEditBean.showLampiranTab ? 'display:block' : 'display:none'}">
 					<p:remoteCommand name="onCompleteUploadLampiran" update="notaryLampiranList"></p:remoteCommand>
 					<h:panelGroup layout="block" styleClass="col-lg-12" style="margin-bottom:10px;"
-						rendered="#{notaryEditBean.lampiranUploadEnabled}">
+						rendered="#{notaryEditBean.pengajuanNotarisBaru and notaryEditBean.lampiranMandatory}">
 						<p>Semua dokumen pada tab Lampiran wajib diupload.</p>
 					</h:panelGroup>
 					<h:panelGroup id="lampiranSlots" layout="block" styleClass="col-lg-12">
-						<p:outputPanel id="lampSlot1" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
-							<label class="tl-label">Surat Permohonan Rekanan Notaris</label>
+						<p:outputPanel id="lampSlot1" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[0].fileId ? 'has-file' : ''}">
+							<label class="tl-label #{not empty notaryEditBean.lampiranList[0].fileId ? 'lampiran-uploaded' : ''}">Surat Permohonan Rekanan Notaris</label>
 							<p:fileUpload id="lampUpload1" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
 								fileUploadListener="#{notaryEditBean.handleLampiranFileUpload}"
@@ -312,7 +362,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[0].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot2" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot2" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[1].fileId ? 'has-file' : ''}">
 							<label class="tl-label">SK Pengangkatan Notaris</label>
 							<p:fileUpload id="lampUpload2" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -325,7 +375,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[1].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot3" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot3" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[2].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Berita acara sumpah jabatan Notaris</label>
 							<p:fileUpload id="lampUpload3" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -338,7 +388,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[2].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot4" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot4" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[3].fileId ? 'has-file' : ''}">
 							<label class="tl-label">SK Pengangkatan PPAT</label>
 							<p:fileUpload id="lampUpload4" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -351,7 +401,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[3].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot5" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot5" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[4].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Berita acara sumpah jabatan PPAT</label>
 							<p:fileUpload id="lampUpload5" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -364,7 +414,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[4].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot6" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot6" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[5].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Bukti Kerjasama dengan Bank</label>
 							<p:fileUpload id="lampUpload6" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -377,7 +427,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[5].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot7" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot7" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[6].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Surat Pernyataan pernyataan tidak sedang tersangkut pelanggaran kode etik Notaris/PPAT (draft MBI)</label>
 							<p:fileUpload id="lampUpload7" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -390,7 +440,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[6].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot8" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot8" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[7].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Curriculum Vitae (CV)</label>
 							<p:fileUpload id="lampUpload8" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -403,7 +453,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[7].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot9" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot9" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[8].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Bukti kepemilikan kantor</label>
 							<p:fileUpload id="lampUpload9" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -416,7 +466,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[8].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot10" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot10" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[9].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Foto Kantor (tampak depan, dalam dan filling cabinet)</label>
 							<p:fileUpload id="lampUpload10" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -429,7 +479,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[9].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot11" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot11" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[10].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Lampiran tarif biaya Notaris</label>
 							<p:fileUpload id="lampUpload11" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -442,7 +492,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[10].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot12" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot12" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[11].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Surat keterangan dari ikatan Notaris dan PPAT memiliki rekam jejak yang baik</label>
 							<p:fileUpload id="lampUpload12" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -455,7 +505,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[11].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot13" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot13" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[12].fileId ? 'has-file' : ''}">
 							<label class="tl-label">GoAML</label>
 							<p:fileUpload id="lampUpload13" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -468,7 +518,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[12].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot14" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot14" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[13].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Form AP Assessment Notaris/PPAT</label>
 							<p:fileUpload id="lampUpload14" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -481,7 +531,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[13].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot15" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot15" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[14].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Bukti kepemilikan rekening di Maybank Indonesia</label>
 							<p:fileUpload id="lampUpload15" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -494,7 +544,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[14].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot16" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot16" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[15].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Hasil screening melalui sistem SironKYC Tidak terdapat catatan negative atau lolos screening melalui system Pandawa</label>
 							<p:fileUpload id="lampUpload16" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -507,7 +557,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[15].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot17" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot17" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[16].fileId ? 'has-file' : ''}">
 							<label class="tl-label">SLIK 1 bulan terakhir sebelum pengajuan dengan hasil kolektibilitas lancar</label>
 							<p:fileUpload id="lampUpload17" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -520,7 +570,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[16].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot18" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot18" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[17].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Formulir Third Party Assessment Checklist (aspek PDP) yang lengkap diisi secara benar dan telah ditandatangani notaris</label>
 							<p:fileUpload id="lampUpload18" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -533,7 +583,7 @@
 								rendered="#{not empty notaryEditBean.lampiranList[17].fileId}"
 								style="display:block; margin-top:6px;" />
 						</p:outputPanel>
-						<p:outputPanel id="lampSlot19" styleClass="form-group #{notaryEditBean.lampiranUploadEnabled ? 'required' : ''}">
+						<p:outputPanel id="lampSlot19" styleClass="form-group #{notaryEditBean.lampiranMandatory ? 'required' : ''} #{not empty notaryEditBean.lampiranList[18].fileId ? 'has-file' : ''}">
 							<label class="tl-label">Lampiran Kesepakatan Kerjasama Ketentuan Pelindungan Data Pribadi (PDP) antara Pengendali Data Pribadi dengan Prosesor Data Pribadi</label>
 							<p:fileUpload id="lampUpload19" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.lampiranUploadEnabled}"
@@ -553,7 +603,7 @@
 							<table>
 								<tr>
 									<td style="width:70%; padding-right: 10px;">
-										<h:outputText value="#{vo.attachmentType}" />
+										<h:outputText value="#{vo.attachmentType}" styleClass="#{not empty vo.fileId ? 'lampiran-uploaded' : ''}" />
 										<h:outputText value=" : " />
 										<p:commandLink rendered="#{not empty vo.fileId}"
 											title="#{vo.attachmentFile}" ajax="false" immediate="true"
@@ -580,7 +630,7 @@
 						<p>Dokumen berikut wajib diupload pada jenis pengajuan Perpanjangan. Pada jenis pengajuan lain tab ini hanya dapat dilihat.</p>
 					</div>
 					<div class="col-lg-12">
-						<p:outputPanel id="perpSlot1" styleClass="form-group">
+						<p:outputPanel id="perpSlot1" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[0].fileId ? 'has-file' : ''}">
 							<label class="tl-label">1. Perjanjian Kerjasama (PKS)</label>
 							<p:fileUpload id="perpUpload1" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -593,7 +643,7 @@
 							<h:outputText value="#{notaryEditBean.lampiranPerpanjanganList[0].attachmentFile}"
 								rendered="#{not empty notaryEditBean.lampiranPerpanjanganList[0].fileId}" />
 						</p:outputPanel>
-						<p:outputPanel id="perpSlot2" styleClass="form-group">
+						<p:outputPanel id="perpSlot2" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[1].fileId ? 'has-file' : ''}">
 							<label class="tl-label">2. Lampiran 1-Surat Pernyataan</label>
 							<p:fileUpload id="perpUpload2" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -606,7 +656,7 @@
 							<h:outputText value="#{notaryEditBean.lampiranPerpanjanganList[1].attachmentFile}"
 								rendered="#{not empty notaryEditBean.lampiranPerpanjanganList[1].fileId}" />
 						</p:outputPanel>
-						<p:outputPanel id="perpSlot4" styleClass="form-group">
+						<p:outputPanel id="perpSlot4" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[2].fileId ? 'has-file' : ''}">
 							<label class="tl-label">4. Formulir Penilaian Notaris</label>
 							<p:fileUpload id="perpUpload4" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -619,7 +669,7 @@
 							<h:outputText value="#{notaryEditBean.lampiranPerpanjanganList[2].attachmentFile}"
 								rendered="#{not empty notaryEditBean.lampiranPerpanjanganList[2].fileId}" />
 						</p:outputPanel>
-						<p:outputPanel id="perpSlot5" styleClass="form-group">
+						<p:outputPanel id="perpSlot5" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[3].fileId ? 'has-file' : ''}">
 							<label class="tl-label">5. Formulir AP Assessment</label>
 							<p:fileUpload id="perpUpload5" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -632,7 +682,7 @@
 							<h:outputText value="#{notaryEditBean.lampiranPerpanjanganList[3].attachmentFile}"
 								rendered="#{not empty notaryEditBean.lampiranPerpanjanganList[3].fileId}" />
 						</p:outputPanel>
-						<p:outputPanel id="perpSlot6" styleClass="form-group">
+						<p:outputPanel id="perpSlot6" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[4].fileId ? 'has-file' : ''}">
 							<label class="tl-label">6. Formulir Third Party Assessment Checklist (aspek PDP)</label>
 							<p:fileUpload id="perpUpload6" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -645,7 +695,7 @@
 							<h:outputText value="#{notaryEditBean.lampiranPerpanjanganList[4].attachmentFile}"
 								rendered="#{not empty notaryEditBean.lampiranPerpanjanganList[4].fileId}" />
 						</p:outputPanel>
-						<p:outputPanel id="perpSlot7" styleClass="form-group">
+						<p:outputPanel id="perpSlot7" styleClass="form-group #{notaryEditBean.perpanjanganUploadEnabled ? 'required' : ''} #{not empty notaryEditBean.lampiranPerpanjanganList[5].fileId ? 'has-file' : ''}">
 							<label class="tl-label">7. Hasil SLIK 1 (satu) bulan terakhir sebelum tanggal pengajuan dengan hasil kolektibilitas lancar</label>
 							<p:fileUpload id="perpUpload7" label="Upload" styleClass="wo-fileupload-wrap"
 								rendered="#{notaryEditBean.perpanjanganUploadEnabled}"
@@ -668,7 +718,7 @@
 										<h:outputText value="#{vo.documentNo}" />
 									</td>
 									<td style="width:70%; padding-right: 10px;">
-										<h:outputText value="#{vo.attachmentType}" />
+										<h:outputText value="#{vo.attachmentType}" styleClass="#{not empty vo.fileId ? 'lampiran-uploaded' : ''}" />
 										<h:outputText value=" : " />
 										<p:commandLink rendered="#{not empty vo.fileId}"
 											title="#{vo.attachmentFile}" ajax="false" immediate="true"
@@ -692,10 +742,12 @@
 			</div>
 
 			<div class="box-footer">
-				<h:commandButton value="Submit" type="submit"
-					rendered="#{not notaryEditBean.isViewOnly}"
-					styleClass="btn btn-primary pull-left"
-					actionListener="#{notaryEditBean.save()}"></h:commandButton>
+				<h:panelGroup id="notaryFooterActions">
+					<h:commandButton value="Submit" type="submit"
+						rendered="#{not notaryEditBean.isViewOnly and notaryEditBean.formTabActive}"
+						styleClass="btn btn-primary pull-left"
+						actionListener="#{notaryEditBean.save()}"></h:commandButton>
+				</h:panelGroup>
 				<h:commandLink value="#{msg.buttonCancel}"
 					actionListener="#{notaryEditBean.cancel()}" immediate="true"
 					styleClass="btn btn-default pull-right tl-label"></h:commandLink>

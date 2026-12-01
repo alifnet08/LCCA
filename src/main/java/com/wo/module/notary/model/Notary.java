@@ -43,6 +43,8 @@ public class Notary extends BaseEntity implements Serializable {
 	private String catatanKhususFileName;
 	private String catatanKhususRole;
 	private String jenisBeforeCatatan;
+	private String ktpNo;
+	private String keteranganUpdated;
 	private List<NotaryDocument> notaryDocuments = new ArrayList<NotaryDocument>();
 	
 	public Long getNotaryId() {
@@ -326,6 +328,22 @@ public class Notary extends BaseEntity implements Serializable {
 
 	public void setJenisBeforeCatatan(String jenisBeforeCatatan) {
 		this.jenisBeforeCatatan = jenisBeforeCatatan;
+	}
+
+	public String getKtpNo() {
+		return ktpNo;
+	}
+
+	public void setKtpNo(String ktpNo) {
+		this.ktpNo = ktpNo;
+	}
+
+	public String getKeteranganUpdated() {
+		return keteranganUpdated;
+	}
+
+	public void setKeteranganUpdated(String keteranganUpdated) {
+		this.keteranganUpdated = keteranganUpdated;
 	}
 
 	public List<NotaryDocument> getNotaryDocuments() {

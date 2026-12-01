@@ -75,8 +75,10 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private String navigateEdit = NotaryConstants.NAVIGATE_EDIT;
 
 	private List<Notary> perpanjanganList;
+	private List<Notary> perpanjanganListAll;
 	private Notary selectedNotary;
 	private String pickerJenisPengajuan;
+	private String pickerNotaryName;
 
 	public void addMessage(String summary) {
 		FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_INFO, summary, null);
@@ -293,15 +295,50 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private void loadPickerNotaries(String jenisPengajuan) {
 		pickerJenisPengajuan = jenisPengajuan;
 		selectedNotary = null;
+		pickerNotaryName = "";
 		perpanjanganList = new ArrayList<Notary>();
+		perpanjanganListAll = new ArrayList<Notary>();
 		try {
 			List<SearchObject> pickerCriteria = new ArrayList<SearchObject>();
 			pickerCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
 			List<Notary> rawList = notaryService.searchData(pickerCriteria, 0, 5000, null, null);
-			perpanjanganList = uniqueNotariesById(rawList);
+			perpanjanganListAll = uniqueNotariesById(rawList);
+			applyPickerFilter();
 		} catch (Exception e) {
 			e.printStackTrace();
 			addErrMessage("Operation Failed : " + e.getMessage());
+		}
+	}
+
+	public void searchPicker() {
+		applyPickerFilter();
+	}
+
+	public void resetPicker() {
+		pickerNotaryName = "";
+		selectedNotary = null;
+		applyPickerFilter();
+	}
+
+	private void applyPickerFilter() {
+		perpanjanganList = new ArrayList<Notary>();
+		if (perpanjanganListAll == null) {
+			return;
+		}
+		String needle = pickerNotaryName == null ? "" : pickerNotaryName.trim().toLowerCase();
+		for (int i = 0; i < perpanjanganListAll.size(); i++) {
+			Notary notary = perpanjanganListAll.get(i);
+			if (notary == null) {
+				continue;
+			}
+			if (needle.length() == 0) {
+				perpanjanganList.add(notary);
+				continue;
+			}
+			String name = notary.getNotaryName() == null ? "" : notary.getNotaryName().toLowerCase();
+			if (name.indexOf(needle) >= 0) {
+				perpanjanganList.add(notary);
+			}
 		}
 	}
 
@@ -506,6 +543,14 @@ public class NotaryBean extends CommonBean  implements Serializable {
 
 	public void setSelectedNotary(Notary selectedNotary) {
 		this.selectedNotary = selectedNotary;
+	}
+
+	public String getPickerNotaryName() {
+		return pickerNotaryName;
+	}
+
+	public void setPickerNotaryName(String pickerNotaryName) {
+		this.pickerNotaryName = pickerNotaryName;
 	}
 	
 }

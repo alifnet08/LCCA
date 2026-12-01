@@ -68,16 +68,23 @@
 					</div>
 					<div class="col-lg-12">
 						<div class="form-group">
-							<label>#{msg.formNotaryArea}</label>
+							<label>#{msg.formNotaryNotarisName}</label>
 							<p:inputText readonly="true" styleClass="form-control"
-								value="#{notaryTaskEditBean.notary.area}" />
+								value="#{notaryTaskEditBean.notary.notaryName}" />
 						</div>
 					</div>
 					<div class="col-lg-12">
 						<div class="form-group">
-							<label>#{msg.formNotaryNotarisName}</label>
+							<label>No. KTP</label>
 							<p:inputText readonly="true" styleClass="form-control"
-								value="#{notaryTaskEditBean.notary.notaryName}" />
+								value="#{notaryTaskEditBean.notary.ktpNo}" />
+						</div>
+					</div>
+					<div class="col-lg-12">
+						<div class="form-group">
+							<label>Keterangan Updated / Perubahan</label>
+							<p:inputTextarea readonly="true" styleClass="form-control" rows="3"
+								value="#{notaryTaskEditBean.notary.keteranganUpdated}" />
 						</div>
 					</div>
 					<div class="col-lg-12">

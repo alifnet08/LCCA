@@ -261,13 +261,24 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 					+ facesUtil.retrieveMessage("validateRequired"));
 			flag = true;
 		}
-		if (StringUtils.isEmpty(notary.getArea())) {
-			facesUtil.addErrMessage(facesUtil.retrieveMessage("formNotaryArea") 
+		if (StringUtils.isEmpty(notary.getNotaryName())) {
+			facesUtil.addErrMessage(facesUtil.retrieveMessage("formNotaryNotarisName") 
 					+ facesUtil.retrieveMessage("validateRequired"));
 			flag = true;
 		}
-		if (StringUtils.isEmpty(notary.getNotaryName())) {
-			facesUtil.addErrMessage(facesUtil.retrieveMessage("formNotaryNotarisName") 
+		if (isPengajuanNotarisBaru()) {
+			if (StringUtils.isBlank(notary.getKtpNo())) {
+				facesUtil.addErrMessage("No. KTP" + facesUtil.retrieveMessage("validateRequired"));
+				flag = true;
+			} else if (!notary.getKtpNo().trim().matches("\\d+")) {
+				facesUtil.addErrMessage("No. KTP harus numeric");
+				flag = true;
+			} else {
+				notary.setKtpNo(notary.getKtpNo().trim());
+			}
+		}
+		if (pengajuanUpdateDokumen && StringUtils.isBlank(notary.getKeteranganUpdated())) {
+			facesUtil.addErrMessage("Keterangan Updated / Perubahan"
 					+ facesUtil.retrieveMessage("validateRequired"));
 			flag = true;
 		}
@@ -302,9 +313,11 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 			flag = true;
 		}
 		if (pengajuanPerpanjangan && !hasAllPerpanjanganDocuments()) {
+			showLampiranTab = false;
+			showLampiranPerpanjanganTab = true;
 			flag = true;
 		}
-		if (isLampiranUploadEnabled() && !hasAllLampiranDocuments()) {
+		if (isLampiranMandatory() && !hasAllLampiranDocuments()) {
 			showLampiranTab = true;
 			showLampiranPerpanjanganTab = false;
 			flag = true;
@@ -981,6 +994,18 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 		return !Boolean.TRUE.equals(isViewOnly) && !pengajuanPerpanjangan;
 	}
 
+	public boolean isLampiranMandatory() {
+		return isLampiranUploadEnabled() && isPengajuanNotarisBaru();
+	}
+
+	public boolean isPengajuanUpdateDokumen() {
+		return pengajuanUpdateDokumen;
+	}
+
+	public boolean isFormTabActive() {
+		return !showLampiranTab && !showLampiranPerpanjanganTab;
+	}
+
 	public boolean isPengajuanPerpanjangan() {
 		return pengajuanPerpanjangan;
 	}
@@ -1118,6 +1143,11 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 	}
 
 	public void openLampiranTab() {
+		if (pengajuanPerpanjangan) {
+			showLampiranTab = false;
+			showLampiranPerpanjanganTab = false;
+			return;
+		}
 		showLampiranTab = true;
 		showLampiranPerpanjanganTab = false;
 	}
