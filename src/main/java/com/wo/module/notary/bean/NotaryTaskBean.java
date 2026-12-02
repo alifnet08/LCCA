@@ -36,6 +36,7 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 	private String area;
 	private String notaryName;
 	private String jenisPengajuan;
+	private String statusPengajuan = NotaryConstants.STATUS_FILTER_WAITING_APPROVAL;
 	private int paging;
 	private NotaryService notaryService;
 	private UserService userService;
@@ -135,6 +136,11 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 				searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_REJECTED));
 			}
 		}
+		if (StringUtils.equalsIgnoreCase(NotaryConstants.STATUS_FILTER_REJECTED, statusPengajuan)) {
+			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_REJECTED));
+		} else if (StringUtils.equalsIgnoreCase(NotaryConstants.STATUS_FILTER_WAITING_APPROVAL, statusPengajuan)) {
+			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_WAITING_APPROVAL, "Y"));
+		}
 		tableModel.setSearchCriteria(searchCriteria);
 	}
 
@@ -142,6 +148,7 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 		area = "";
 		notaryName = "";
 		jenisPengajuan = "";
+		statusPengajuan = NotaryConstants.STATUS_FILTER_WAITING_APPROVAL;
 		search(actionEvent);
 	}
 
@@ -245,6 +252,23 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 
 	public void setJenisPengajuan(String jenisPengajuan) {
 		this.jenisPengajuan = jenisPengajuan;
+	}
+
+	public String getStatusPengajuan() {
+		return statusPengajuan;
+	}
+
+	public void setStatusPengajuan(String statusPengajuan) {
+		this.statusPengajuan = statusPengajuan;
+	}
+
+	public List<SelectItem> getStatusPengajuanOptions() {
+		List<SelectItem> options = new ArrayList<SelectItem>();
+		options.add(new SelectItem(NotaryConstants.STATUS_FILTER_ALL, NotaryConstants.STATUS_FILTER_ALL));
+		options.add(new SelectItem(NotaryConstants.STATUS_FILTER_REJECTED, NotaryConstants.STATUS_FILTER_REJECTED));
+		options.add(new SelectItem(NotaryConstants.STATUS_FILTER_WAITING_APPROVAL,
+				NotaryConstants.STATUS_FILTER_WAITING_APPROVAL));
+		return options;
 	}
 
 	public List<SelectItem> getJenisPengajuanOptions() {

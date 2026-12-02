@@ -188,6 +188,15 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 			if (StringUtils.isNotBlank(emailResponsibility)) {
 				sendEmail(emailResponsibility, historyStatus);
 			}
+			if ("REJECT".equals(actionType)) {
+				sendNotificationToMaker("Reject Notaris", NotaryMailSender.rejected(notary.getJenisPengajuanTampil(),
+						notary.getNotaryNo(), notary.getNotaryName(),
+						NotaryMailSender.actorLabel(userService, userLogin), catatan));
+			} else if ("APPROVE".equals(actionType) && isSpvLegal()) {
+				sendNotificationToMaker("Approve Notaris", NotaryMailSender.approved(notary.getJenisPengajuanTampil(),
+						notary.getNotaryNo(), notary.getNotaryName(),
+						NotaryMailSender.actorLabel(userService, userLogin)));
+			}
 			facesUtil.redirect("/pages/notary/notaryTask.faces");
 		} catch (Exception e) {
 			addErr("Operation Failed : " + e.getMessage());
@@ -200,6 +209,21 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 
 	public boolean isCatatanKhusus() {
 		return isCatatanKhususRequest();
+	}
+
+	public String getPengusulName() {
+		if (notary == null || StringUtils.isBlank(notary.getUserPengaju())) {
+			return "";
+		}
+		try {
+			User user = userService == null ? null : userService.getUserByNik(notary.getUserPengaju());
+			if (user != null && StringUtils.isNotBlank(user.getName())) {
+				return user.getName();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return notary.getUserPengaju();
 	}
 
 	public boolean isCatatanKhususFromLegal() {
@@ -262,6 +286,15 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 		}
 		NotaryMailSender.sendToRole(userService, responsibilityService, parameterDetailService, responsibilityName,
 				subject, content);
+	}
+
+	private void sendNotificationToMaker(String subject, String content) {
+		String pengaju = notary == null ? null : notary.getUserPengaju();
+		boolean sent = NotaryMailSender.sendToUserNik(userService, parameterDetailService, pengaju, subject, content);
+		if (!sent) {
+			NotaryMailSender.sendToRole(userService, responsibilityService, parameterDetailService,
+					NotaryConstants.RESPONSIBILITY_CDU_MAKER, subject, content);
+		}
 	}
 
 	private void addErr(String summary) {

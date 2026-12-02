@@ -32,6 +32,9 @@
 				font-size: 18px;
 				margin: 24px 12px;
 			}
+			.lampiran-uploaded {
+				color: #1e7e34 !important;
+			}
 		</style>
 	</ui:define>
 
@@ -167,6 +170,7 @@
 						style="color:#dd4b39; display:block; margin-bottom:10px;" />
 					<h:outputText value="#{notaryCatatanKhususBean.pendingFileName}"
 						rendered="#{not empty notaryCatatanKhususBean.pendingFileName}"
+						styleClass="lampiran-uploaded"
 						style="display:block; margin-bottom:8px;" />
 				</h:panelGroup>
 				<h:panelGroup layout="block" rendered="#{notaryCatatanKhususBean.selectedNotary != null}">

@@ -65,6 +65,15 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_STATUS, col)) {
 						sb.append(" and ct.STATUS = :status ");
 					}
+					if (StringUtils.equals(NotaryConstants.SEARCH_BY_WAITING_APPROVAL, col)) {
+						sb.append(" and (ct.STATUS = '");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER);
+						sb.append("' or ct.STATUS = '");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL);
+						sb.append("' or ct.STATUS = '");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL);
+						sb.append("') ");
+					}
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_USER_PENGAJU, col)) {
 						sb.append(" and UPPER(ct.USER_PENGAJU) = UPPER(:userPengaju) ");
 					}
@@ -208,7 +217,8 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 		sb.append("          WHERE d2.PARAMETER_CODE = :notaryCategoryHeader ");
 		sb.append("            AND INSTR(',' || NVL(ct.NOTARY_CATEGORIES, ct.NOTARY_CATEGORY) || ',', ");
 		sb.append("                ',' || d2.PARAMETER_DTL_CODE || ',') > 0), ");
-		sb.append("        ct.NOTARY_CATEGORIES, ct.KTP_NO, ct.KETERANGAN_UPDATED ");
+		sb.append("        ct.NOTARY_CATEGORIES, ct.KTP_NO, ct.KETERANGAN_UPDATED, ");
+		sb.append("        (SELECT MAX(u.NAME) FROM WO_MST_USER u WHERE u.NIK = ct.USER_PENGAJU) USER_PENGAJU_NAME ");
 		sb.append("   FROM WO_MST_NOTARY ct ");
 		sb.append("        INNER JOIN WO_MST_PARAMETER_DTL dtl ON ct.NOTARY_CATEGORY = dtl.PARAMETER_DTL_CODE ");
 		sb.append("        AND dtl.PARAMETER_CODE = :notaryCategoryHeader ");
@@ -308,6 +318,9 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 				}
 				if (obj.length > 37 && obj[37] != null) {
 					data.setKeteranganUpdated(obj[37].toString());
+				}
+				if (obj.length > 38 && obj[38] != null) {
+					data.setUserPengajuName(obj[38].toString());
 				}
 				
 				//Long notaryId = MathUtil.returnIdObjectToLong(obj[0]);

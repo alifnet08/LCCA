@@ -74,9 +74,9 @@
 							</p:selectOneMenu>
 					</div>
 					<div class="col-md-6 form-group">
-						<div class="label-form">Area</div>
+						<div class="label-form">Wilayah</div>
 						<p:inputText widgetVar="searchArea" id="searchArea" styleClass="form-control cari-input"  value="#{notaryFEBean.searchArea}"
-							onchange="onSearch([{name: 'PAGE_SELECTED', value:'0'}])" placeholder="CARI AREA . . ."/>
+							onchange="onSearch([{name: 'PAGE_SELECTED', value:'0'}])" placeholder="CARI WILAYAH . . ."/>
 					</div>
 				</div>
 				<div class="form-row">
@@ -98,10 +98,11 @@
 						<thead>
 							<tr>
 								<th>Kategori</th>
-								<th>Area</th>
+								<th>Wilayah</th>
 								<th>Nama Notaris</th>
+								<th>Jangka Waktu Kerjasama</th>
 								<th>Keterangan</th>
-								<th>Tindakan</th>
+								<th>Informasi</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -115,6 +116,13 @@
 									</td>
 									<td>
 										<span class="td-header">#{vo.notaryName}</span>
+									</td>
+									<td>
+										<span class="td-header">
+											<h:outputText value="#{vo.tanggalBerakhirPks}" rendered="#{not empty vo.tanggalBerakhirPks}">
+												<f:convertDateTime pattern="dd-MMM-yyyy" locale="en" />
+											</h:outputText>
+										</span>
 									</td>
 									<td>
 										<span class="td-header">#{vo.note}</span>

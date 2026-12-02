@@ -15,19 +15,35 @@
 			<div class="box-body">
 				<p:growl id="msgs" globalOnly="true" />
 				<div class="row">
-					<div class="col-lg-6">
+					<div class="col-lg-3">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="#{msg.formNotaryNotarisName}" /></label>
-							<p:inputText styleClass="form-control" autocomplete="off"
+							<p:inputText id="notaryNameFilter" styleClass="form-control" autocomplete="off"
 								value="#{notaryTaskBean.notaryName}"></p:inputText>
 						</div>
 					</div>
-					<div class="col-lg-6">
+					<div class="col-lg-3">
+						<div class="form-group">
+							<label class="tl-label"><h:outputText value="Wilayah" /></label>
+							<p:inputText id="areaFilter" styleClass="form-control" autocomplete="off"
+								value="#{notaryTaskBean.area}"></p:inputText>
+						</div>
+					</div>
+					<div class="col-lg-3">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="Jenis Pengajuan" /></label>
 							<h:selectOneMenu id="jenisPengajuanFilter" styleClass="form-control"
 								value="#{notaryTaskBean.jenisPengajuan}">
 								<f:selectItems value="#{notaryTaskBean.jenisPengajuanOptions}" />
+							</h:selectOneMenu>
+						</div>
+					</div>
+					<div class="col-lg-3">
+						<div class="form-group">
+							<label class="tl-label"><h:outputText value="Status Pengajuan" /></label>
+							<h:selectOneMenu id="statusPengajuanFilter" styleClass="form-control"
+								value="#{notaryTaskBean.statusPengajuan}">
+								<f:selectItems value="#{notaryTaskBean.statusPengajuanOptions}" />
 							</h:selectOneMenu>
 						</div>
 					</div>
@@ -38,7 +54,7 @@
 										update="tableSearch" styleClass="btn btn-success tl-label"
 										actionListener="#{notaryTaskBean.search}"></p:commandButton></li>
 								<li><p:commandButton value="#{msg.buttonReset}" ajax="true"
-										update="tableSearch jenisPengajuanFilter" styleClass="btn btn-default btn-flat tl-label"
+										update="tableSearch notaryNameFilter areaFilter jenisPengajuanFilter statusPengajuanFilter" styleClass="btn btn-default btn-flat tl-label"
 										actionListener="#{notaryTaskBean.reset}"></p:commandButton></li>
 							</ul>
 						</div>
@@ -54,36 +70,13 @@
 								paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
 
 								<p:column headerText="Nomor Pengajuan">
-									<h:outputText value="#{vo.notaryNo}"
-										rendered="#{notaryTaskBean.cduMaker}" />
-									<p:commandLink action="#{notaryTaskBean.openMakerView}" ajax="false"
-										styleClass="tl-label"
-										rendered="#{not notaryTaskBean.cduMaker and vo.status eq 'rejected'}">
-										<f:param name="id" value="#{vo.notaryId}" />
-										<f:param name="viewId" value="true" />
-										<h:outputText value="#{vo.notaryNo}" />
-									</p:commandLink>
-									<p:commandLink action="#{notaryTaskBean.openCatatanKhusus}" ajax="false"
-										styleClass="tl-label"
-										rendered="#{notaryTaskBean.legal and vo.revisionForLegal and vo.catatanKhususPengajuan}">
-										<f:param name="id" value="#{vo.notaryId}" />
-										<h:outputText value="#{vo.notaryNo}" />
-									</p:commandLink>
-									<p:commandLink action="#{notaryTaskBean.openMakerSubmit}" ajax="false"
-										styleClass="tl-label"
-										rendered="#{notaryTaskBean.legal and vo.revisionForLegal and not vo.catatanKhususPengajuan}">
-										<f:param name="id" value="#{vo.notaryId}" />
-										<h:outputText value="#{vo.notaryNo}" />
-									</p:commandLink>
-									<p:commandLink action="#{notaryTaskBean.openTask}" ajax="false"
-										styleClass="tl-label"
-										rendered="#{not notaryTaskBean.cduMaker and vo.status ne 'rejected' and not vo.revisionForLegal}">
-										<f:param name="id" value="#{vo.notaryId}" />
-										<h:outputText value="#{vo.notaryNo}" />
-									</p:commandLink>
+									<h:outputText value="#{vo.notaryNo}" />
 								</p:column>
-								<p:column headerText="User Pengaju">
-									<h:outputLabel value="#{vo.userPengaju}" />
+								<p:column headerText="Nama Notaris">
+									<h:outputLabel value="#{vo.notaryName}" />
+								</p:column>
+								<p:column headerText="Nama Pengusul">
+									<h:outputLabel value="#{vo.userPengajuDisplay}" />
 								</p:column>
 								<p:column headerText="Jenis Pengajuan">
 									<h:outputLabel value="#{vo.jenisPengajuanTampil}" />
@@ -128,12 +121,10 @@
 										styleClass="btn btn-primary tl-label">
 										<f:param name="id" value="#{vo.notaryId}" />
 									</p:commandLink>
-									<p:commandLink value="View" ajax="false"
-										rendered="#{(notaryTaskBean.cduMaker and vo.status ne 'revision' and vo.status ne 'complete') or (notaryTaskBean.cduMaker and vo.revisionForLegal) or (not notaryTaskBean.cduMaker and vo.status eq 'rejected')}"
-										action="#{notaryTaskBean.openMakerView}"
+									<p:commandLink value="Pilih" ajax="false"
+										action="#{notaryTaskBean.openTask}"
 										styleClass="btn btn-default tl-label">
 										<f:param name="id" value="#{vo.notaryId}" />
-										<f:param name="viewId" value="true" />
 									</p:commandLink>
 								</p:column>
 								<p:column headerText="History">

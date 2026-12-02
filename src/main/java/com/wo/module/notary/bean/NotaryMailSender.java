@@ -44,20 +44,25 @@ public final class NotaryMailSender {
 				System.out.println("Notary email skipped: no address for role " + responsibilityName);
 				return;
 			}
-			String mailSubject = StringUtils.defaultIfBlank(subject, "Notifikasi Notaris");
-			String mailContent = toHtml(content);
-			for (String address : addresses) {
-				try {
-					CallApiManager.sendEmailAPI(address, "", mailSubject, mailContent, "NOTARY", "true",
-							parameterDetailService);
-				} catch (Exception sendError) {
-					System.out.println("Notary email failed for " + address + ": " + sendError.getMessage());
-					sendError.printStackTrace();
-				}
-			}
+			sendToAddresses(addresses, subject, content, parameterDetailService);
 		} catch (Exception e) {
 			System.out.println("Notary email failed: " + e.getMessage());
 			e.printStackTrace();
+		}
+	}
+
+	private static void sendToAddresses(Set<String> addresses, String subject, String content,
+			ParameterDetailService parameterDetailService) {
+		String mailSubject = StringUtils.defaultIfBlank(subject, "Notifikasi Notaris");
+		String mailContent = toHtml(content);
+		for (String address : addresses) {
+			try {
+				CallApiManager.sendEmailAPI(address, "", mailSubject, mailContent, "NOTARY", "true",
+						parameterDetailService);
+			} catch (Exception sendError) {
+				System.out.println("Notary email failed for " + address + ": " + sendError.getMessage());
+				sendError.printStackTrace();
+			}
 		}
 	}
 
@@ -101,6 +106,38 @@ public final class NotaryMailSender {
 		}
 		if (StringUtils.isNotBlank(user.getEnabledFlag())
 				&& !StringUtils.equalsIgnoreCase(Constants.CONSTANT_YES, user.getEnabledFlag())) {
+			return;
+		}
+		addUserAddress(addresses, user, parameterDetailService);
+	}
+
+	public static boolean sendToUserNik(UserService userService, ParameterDetailService parameterDetailService,
+			String nik, String subject, String content) {
+		try {
+			if (userService == null || parameterDetailService == null || StringUtils.isBlank(nik)) {
+				return false;
+			}
+			User user = userService.getUserByNik(nik);
+			if (user == null) {
+				return false;
+			}
+			Set<String> addresses = new HashSet<String>();
+			addUserAddress(addresses, user, parameterDetailService);
+			if (addresses.isEmpty()) {
+				return false;
+			}
+			sendToAddresses(addresses, subject, content, parameterDetailService);
+			return true;
+		} catch (Exception e) {
+			System.out.println("Notary email failed: " + e.getMessage());
+			e.printStackTrace();
+			return false;
+		}
+	}
+
+	private static void addUserAddress(Set<String> addresses, User user,
+			ParameterDetailService parameterDetailService) {
+		if (user == null) {
 			return;
 		}
 		String email = StringUtils.trimToEmpty(user.getEmail());
@@ -181,6 +218,28 @@ public final class NotaryMailSender {
 		appendField(body, "Revision by", actor);
 		appendField(body, "No Pengajuan", noPengajuan);
 		appendField(body, "Nama Notaris", notaryName);
+		return body.toString();
+	}
+
+	public static String rejected(String jenisPengajuan, String noPengajuan, String notaryName, String actor,
+			String catatan) {
+		StringBuilder body = new StringBuilder();
+		body.append("Pengajuan Notaris Ditolak (Rejected).\n");
+		appendField(body, "Jenis Pengajuan", jenisPengajuan);
+		appendField(body, "No Pengajuan", noPengajuan);
+		appendField(body, "Nama Notaris", notaryName);
+		appendField(body, "Reject by", actor);
+		appendField(body, "Catatan Reject", catatan);
+		return body.toString();
+	}
+
+	public static String approved(String jenisPengajuan, String noPengajuan, String notaryName, String actor) {
+		StringBuilder body = new StringBuilder();
+		body.append("Pengajuan Notaris Disetujui (Approved).\n");
+		appendField(body, "Jenis Pengajuan", jenisPengajuan);
+		appendField(body, "No Pengajuan", noPengajuan);
+		appendField(body, "Nama Notaris", notaryName);
+		appendField(body, "Approve by", actor);
 		return body.toString();
 	}
 

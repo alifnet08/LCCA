@@ -29,6 +29,7 @@ public class Notary extends BaseEntity implements Serializable {
 	private String note;
 	private String notaryNo;
 	private String userPengaju;
+	private String userPengajuName;
 	private Date tanggalPengajuan;
 	private String status;
 	private String jenisPengajuan;
@@ -187,6 +188,21 @@ public class Notary extends BaseEntity implements Serializable {
 
 	public void setUserPengaju(String userPengaju) {
 		this.userPengaju = userPengaju;
+	}
+
+	public String getUserPengajuName() {
+		return userPengajuName;
+	}
+
+	public void setUserPengajuName(String userPengajuName) {
+		this.userPengajuName = userPengajuName;
+	}
+
+	public String getUserPengajuDisplay() {
+		if (userPengajuName != null && userPengajuName.trim().length() > 0) {
+			return userPengajuName;
+		}
+		return userPengaju;
 	}
 
 	public Date getTanggalPengajuan() {

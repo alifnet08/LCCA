@@ -1,6 +1,7 @@
 package com.wo.module.notaryFE.vo;
 
 import java.io.Serializable;
+import java.util.Date;
 
 public class NotaryFEVo implements Serializable{
 
@@ -20,6 +21,7 @@ public class NotaryFEVo implements Serializable{
 	private String mobileNo;
 	private String notaryName;
 	private String note;
+	private Date tanggalBerakhirPks;
 	
 	public Long getNotaryId() {
 		return notaryId;
@@ -107,6 +109,14 @@ public class NotaryFEVo implements Serializable{
 	}
 	public void setNote(String note) {
 		this.note = note;
+	}
+
+	public Date getTanggalBerakhirPks() {
+		return tanggalBerakhirPks;
+	}
+
+	public void setTanggalBerakhirPks(Date tanggalBerakhirPks) {
+		this.tanggalBerakhirPks = tanggalBerakhirPks;
 	}
 	
 }
