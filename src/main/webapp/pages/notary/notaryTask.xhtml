@@ -15,18 +15,20 @@
 			<div class="box-body">
 				<p:growl id="msgs" globalOnly="true" />
 				<div class="row">
-					<div class="col-lg-4">
-						<div class="form-group">
-							<label class="tl-label"><h:outputText value="#{msg.formNotaryArea}" /></label>
-							<p:inputText styleClass="form-control" autocomplete="off"
-								value="#{notaryTaskBean.area}"></p:inputText>
-						</div>
-					</div>
-					<div class="col-lg-4">
+					<div class="col-lg-6">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="#{msg.formNotaryNotarisName}" /></label>
 							<p:inputText styleClass="form-control" autocomplete="off"
 								value="#{notaryTaskBean.notaryName}"></p:inputText>
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="form-group">
+							<label class="tl-label"><h:outputText value="Jenis Pengajuan" /></label>
+							<h:selectOneMenu id="jenisPengajuanFilter" styleClass="form-control"
+								value="#{notaryTaskBean.jenisPengajuan}">
+								<f:selectItems value="#{notaryTaskBean.jenisPengajuanOptions}" />
+							</h:selectOneMenu>
 						</div>
 					</div>
 					<div class="col-lg-12">
@@ -36,7 +38,7 @@
 										update="tableSearch" styleClass="btn btn-success tl-label"
 										actionListener="#{notaryTaskBean.search}"></p:commandButton></li>
 								<li><p:commandButton value="#{msg.buttonReset}" ajax="true"
-										update="tableSearch" styleClass="btn btn-default btn-flat tl-label"
+										update="tableSearch jenisPengajuanFilter" styleClass="btn btn-default btn-flat tl-label"
 										actionListener="#{notaryTaskBean.reset}"></p:commandButton></li>
 							</ul>
 						</div>
@@ -85,9 +87,6 @@
 								</p:column>
 								<p:column headerText="Jenis Pengajuan">
 									<h:outputLabel value="#{vo.jenisPengajuanTampil}" />
-								</p:column>
-								<p:column headerText="Region">
-									<h:outputLabel value="#{vo.area}" />
 								</p:column>
 								<p:column headerText="Kategori">
 									<h:outputLabel value="#{vo.notaryCategory.nameIn}" />

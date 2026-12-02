@@ -49,7 +49,7 @@
 				<p:remoteCommand autoRun="true" rendered="#{notaryCatatanKhususBean.openDialogOnLoad}"
 					oncomplete="PF('dlgCatatan').show();" />
 				<div class="row">
-					<div class="col-lg-3">
+					<div class="col-lg-4">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="Kategori" /></label>
 							<h:selectOneMenu styleClass="form-control" value="#{notaryCatatanKhususBean.categoryName}">
@@ -61,21 +61,14 @@
 							</h:selectOneMenu>
 						</div>
 					</div>
-					<div class="col-lg-3">
+					<div class="col-lg-4">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="Nama Notaris" /></label>
 							<p:inputText styleClass="form-control" autocomplete="off"
 								value="#{notaryCatatanKhususBean.notaryName}" />
 						</div>
 					</div>
-					<div class="col-lg-3">
-						<div class="form-group">
-							<label class="tl-label"><h:outputText value="Area" /></label>
-							<p:inputText styleClass="form-control" autocomplete="off"
-								value="#{notaryCatatanKhususBean.area}" />
-						</div>
-					</div>
-					<div class="col-lg-3">
+					<div class="col-lg-4">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="Kode Area" /></label>
 							<p:inputText styleClass="form-control" autocomplete="off"
@@ -128,9 +121,6 @@
 								</p:column>
 								<p:column headerText="Kategori">
 									<h:outputText value="#{vo.notaryCategory.nameIn}" />
-								</p:column>
-								<p:column headerText="Area">
-									<h:outputText value="#{vo.area}" />
 								</p:column>
 								<p:column headerText="Nama Notaris">
 									<h:outputText value="#{vo.notaryName}" />
@@ -190,13 +180,7 @@
 					<div class="col-lg-6">
 						<div class="readonly-label">Kategori</div>
 						<div class="readonly-value">
-							<h:outputText value="#{notaryCatatanKhususBean.selectedNotary.notaryCategory != null ? notaryCatatanKhususBean.selectedNotary.notaryCategory.nameIn : ''}" />
-						</div>
-					</div>
-					<div class="col-lg-6">
-						<div class="readonly-label">Area</div>
-						<div class="readonly-value">
-							<h:outputText value="#{notaryCatatanKhususBean.selectedNotary.area}" />
+							<h:outputText value="#{notaryCatatanKhususBean.selectedNotary.notaryCategoryLabel}" />
 						</div>
 					</div>
 					<div class="col-lg-6">

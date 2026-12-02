@@ -51,6 +51,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private String area;	
 	private String notaryName;	
 	private String areaCode;
+	private String jenisPengajuan;
 
 	private int paging;
 
@@ -74,8 +75,10 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private String navigateEdit = NotaryConstants.NAVIGATE_EDIT;
 
 	private List<Notary> perpanjanganList;
+	private List<Notary> perpanjanganListAll;
 	private Notary selectedNotary;
 	private String pickerJenisPengajuan;
+	private String pickerNotaryName;
 
 	public void addMessage(String summary) {
 		FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_INFO, summary, null);
@@ -94,6 +97,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA, area));
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_NOTARY_NAME, notaryName));
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA_CODE, areaCode));
+			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_JENIS_PENGAJUAN, jenisPengajuan));
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
 			List<Notary> listDataXls = notaryService.searchData(exportCriteria, 0, Integer.MAX_VALUE, null, null);
 			
@@ -150,6 +154,9 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		if (areaCode != null && !areaCode.isEmpty()) {
 			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA_CODE, areaCode));
 		}
+		if (jenisPengajuan != null && !jenisPengajuan.isEmpty()) {
+			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_JENIS_PENGAJUAN, jenisPengajuan));
+		}
 		searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
 
 		tableModel.setSearchCriteria(searchCriteria);
@@ -160,6 +167,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		area = "";
 		notaryName = "";
 		areaCode = "";
+		jenisPengajuan = "";
 		
 		search(actionEvent);
 	}
@@ -287,15 +295,50 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private void loadPickerNotaries(String jenisPengajuan) {
 		pickerJenisPengajuan = jenisPengajuan;
 		selectedNotary = null;
+		pickerNotaryName = "";
 		perpanjanganList = new ArrayList<Notary>();
+		perpanjanganListAll = new ArrayList<Notary>();
 		try {
 			List<SearchObject> pickerCriteria = new ArrayList<SearchObject>();
 			pickerCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
 			List<Notary> rawList = notaryService.searchData(pickerCriteria, 0, 5000, null, null);
-			perpanjanganList = uniqueNotariesById(rawList);
+			perpanjanganListAll = uniqueNotariesById(rawList);
+			applyPickerFilter();
 		} catch (Exception e) {
 			e.printStackTrace();
 			addErrMessage("Operation Failed : " + e.getMessage());
+		}
+	}
+
+	public void searchPicker() {
+		applyPickerFilter();
+	}
+
+	public void resetPicker() {
+		pickerNotaryName = "";
+		selectedNotary = null;
+		applyPickerFilter();
+	}
+
+	private void applyPickerFilter() {
+		perpanjanganList = new ArrayList<Notary>();
+		if (perpanjanganListAll == null) {
+			return;
+		}
+		String needle = pickerNotaryName == null ? "" : pickerNotaryName.trim().toLowerCase();
+		for (int i = 0; i < perpanjanganListAll.size(); i++) {
+			Notary notary = perpanjanganListAll.get(i);
+			if (notary == null) {
+				continue;
+			}
+			if (needle.length() == 0) {
+				perpanjanganList.add(notary);
+				continue;
+			}
+			String name = notary.getNotaryName() == null ? "" : notary.getNotaryName().toLowerCase();
+			if (name.indexOf(needle) >= 0) {
+				perpanjanganList.add(notary);
+			}
 		}
 	}
 
@@ -425,6 +468,27 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		this.areaCode = areaCode;
 	}
 
+	public String getJenisPengajuan() {
+		return jenisPengajuan;
+	}
+
+	public void setJenisPengajuan(String jenisPengajuan) {
+		this.jenisPengajuan = jenisPengajuan;
+	}
+
+	public List<SelectItem> getJenisPengajuanOptions() {
+		List<SelectItem> options = new ArrayList<SelectItem>();
+		options.add(new SelectItem("", ""));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU, NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_PERPANJANGAN, NotaryConstants.JENIS_PENGAJUAN_PERPANJANGAN));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_UPDATE_DOKUMEN, NotaryConstants.JENIS_PENGAJUAN_UPDATE_DOKUMEN));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS, NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_ACTIVE, NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_ACTIVE));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_FREEZE, NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_FREEZE));
+		options.add(new SelectItem(NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_DELISTING, NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_DELISTING));
+		return options;
+	}
+
 	public List<UploadedFileWO> getUploadedFilesAttachment() {
 		return uploadedFilesAttachment;
 	}
@@ -479,6 +543,14 @@ public class NotaryBean extends CommonBean  implements Serializable {
 
 	public void setSelectedNotary(Notary selectedNotary) {
 		this.selectedNotary = selectedNotary;
+	}
+
+	public String getPickerNotaryName() {
+		return pickerNotaryName;
+	}
+
+	public void setPickerNotaryName(String pickerNotaryName) {
+		this.pickerNotaryName = pickerNotaryName;
 	}
 	
 }
