@@ -62,15 +62,7 @@
 				<p:growl id="deletedMessage" globalOnly="true" />
 				<div class="row">
 
-					<div class="col-lg-4">
-						<div class="form-group">
-							<label class="tl-label"><h:outputText
-									value="#{msg.formNotaryArea}" /></label>
-							<p:inputText id="area" styleClass="form-control"
-								autocomplete="off" value="#{notaryBean.area}"></p:inputText>
-						</div>
-					</div>
-					<div class="col-lg-4">
+					<div class="col-lg-6">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText
 									value="#{msg.formNotaryNotarisName}" /></label>
@@ -78,7 +70,7 @@
 								autocomplete="off" value="#{notaryBean.notaryName}"></p:inputText>
 						</div>
 					</div>
-					<div class="col-lg-4">
+					<div class="col-lg-6">
 						<div class="form-group">
 							<label class="tl-label"><h:outputText value="Jenis Pengajuan" /></label>
 							<h:selectOneMenu id="jenisPengajuanFilter" styleClass="form-control"
@@ -134,9 +126,6 @@
 
 								<p:column headerText="Kategori">
 									<h:outputLabel value="#{vo.notaryCategory.nameIn}" />
-								</p:column>
-								<p:column headerText="Area">
-									<h:outputLabel value="#{vo.area}" />
 								</p:column>
 								<p:column headerText="Nama Notaris">
 									<h:outputLabel value="#{vo.notaryName}" />
@@ -247,9 +236,6 @@
 				</p:column>
 				<p:column headerText="Kategori">
 					<h:outputLabel value="#{vo.notaryCategory != null ? vo.notaryCategory.nameIn : ''}" />
-				</p:column>
-				<p:column headerText="Area">
-					<h:outputLabel value="#{vo.area}" />
 				</p:column>
 				<p:column headerText="Email">
 					<h:outputLabel value="#{vo.email}" />
