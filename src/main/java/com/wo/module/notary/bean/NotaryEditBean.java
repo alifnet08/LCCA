@@ -313,13 +313,9 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 			flag = true;
 		}
 		if (pengajuanPerpanjangan && !hasAllPerpanjanganDocuments()) {
-			showLampiranTab = false;
-			showLampiranPerpanjanganTab = true;
 			flag = true;
 		}
 		if (isLampiranMandatory() && !hasAllLampiranDocuments()) {
-			showLampiranTab = true;
-			showLampiranPerpanjanganTab = false;
 			flag = true;
 		}
 

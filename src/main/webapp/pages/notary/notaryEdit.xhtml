@@ -742,9 +742,10 @@
 			</div>
 
 			<div class="box-footer">
-				<h:panelGroup id="notaryFooterActions">
+				<h:panelGroup id="notaryFooterActions" layout="block"
+					style="#{notaryEditBean.formTabActive ? '' : 'display:none'}">
 					<h:commandButton value="Submit" type="submit"
-						rendered="#{not notaryEditBean.isViewOnly and notaryEditBean.formTabActive}"
+						rendered="#{not notaryEditBean.isViewOnly}"
 						styleClass="btn btn-primary pull-left"
 						actionListener="#{notaryEditBean.save()}"></h:commandButton>
 				</h:panelGroup>
