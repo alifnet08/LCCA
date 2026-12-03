@@ -75,6 +75,18 @@ public abstract class NotaryConstants {
 	public final static String JENIS_PENGAJUAN_CATATAN_KHUSUS_FREEZE = "Catatan Khusus - Freeze";
 	public final static String JENIS_PENGAJUAN_CATATAN_KHUSUS_DELISTING = "Catatan Khusus - Delisting";
 
+	public static String normalizeResponsibility(String name) {
+		String value = name == null ? "" : name.trim();
+		if (value.length() >= 5 && value.regionMatches(true, 0, "Role ", 0, 5)) {
+			value = value.substring(5).trim();
+		}
+		return value;
+	}
+
+	public static boolean isResponsibility(String expected, String actual) {
+		return normalizeResponsibility(expected).equalsIgnoreCase(normalizeResponsibility(actual));
+	}
+
 	public static boolean isCatatanKhususJenis(String jenisPengajuan) {
 		if (jenisPengajuan == null) {
 			return false;

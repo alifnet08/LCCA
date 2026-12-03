@@ -86,27 +86,27 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 	}
 
 	private String inboxStatus() {
-		if (StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName)) {
+		if (NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName)) {
 			return NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER;
 		}
-		if (StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName)) {
+		if (NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName)) {
 			return NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL;
 		}
-		if (StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_SPV_LEGAL, currentResponsibilityName)) {
+		if (NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_SPV_LEGAL, currentResponsibilityName)) {
 			return NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL;
 		}
-		if (StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName)) {
+		if (NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName)) {
 			return NotaryConstants.STATUS_REVISION;
 		}
 		return null;
 	}
 
 	public boolean isCduMaker() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
 	}
 
 	public boolean isLegal() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
 	}
 
 	public void search(ActionEvent actionEvent) {

@@ -70,8 +70,8 @@ public class NotaryHistoryBean extends CommonBean implements Serializable {
 	}
 
 	public boolean isExportAllowed() {
-		return !StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName)
-				&& !StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName);
+		return !NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName)
+				&& !NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName);
 	}
 
 	public void search(ActionEvent actionEvent) {

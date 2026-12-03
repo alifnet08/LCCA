@@ -387,11 +387,11 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 	}
 
 	private boolean isMakerRole() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
 	}
 
 	private boolean isLegalRole() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
 	}
 
 	private boolean isRevisionForLegal(Notary target) {

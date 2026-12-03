@@ -77,15 +77,15 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 	}
 
 	public boolean isChecker() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName);
 	}
 
 	public boolean isLegal() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
 	}
 
 	public boolean isSpvLegal() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_SPV_LEGAL, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_SPV_LEGAL, currentResponsibilityName);
 	}
 
 	public boolean isActionEnabled() {

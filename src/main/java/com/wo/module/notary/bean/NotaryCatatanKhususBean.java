@@ -95,11 +95,11 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 	}
 
 	public boolean isLegal() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName);
 	}
 
 	public boolean isCduMaker() {
-		return StringUtils.equalsIgnoreCase(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
+		return NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_MAKER, currentResponsibilityName);
 	}
 
 	public boolean isCanChangeStatus() {
