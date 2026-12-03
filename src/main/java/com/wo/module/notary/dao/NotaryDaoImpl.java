@@ -66,15 +66,17 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 						sb.append(" and ct.STATUS = :status ");
 					}
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, col)) {
-						sb.append(" and (ct.STATUS = '");
-						sb.append(NotaryConstants.STATUS_COMPLETE);
-						sb.append("' or (ct.STATUS = '");
+						sb.append(" and (NVL(ct.JENIS_PENGAJUAN, ' ') <> '");
+						sb.append(NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU);
+						sb.append("' or ct.STATUS not in ('");
 						sb.append(NotaryConstants.STATUS_REJECTED);
-						sb.append("' and ct.JENIS_PENGAJUAN in ('");
-						sb.append(NotaryConstants.JENIS_PENGAJUAN_PERPANJANGAN);
 						sb.append("','");
-						sb.append(NotaryConstants.JENIS_PENGAJUAN_UPDATE_DOKUMEN);
-						sb.append("'))) ");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER);
+						sb.append("','");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL);
+						sb.append("','");
+						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL);
+						sb.append("')) ");
 					}
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_WAITING_APPROVAL, col)) {
 						sb.append(" and (ct.STATUS = '");

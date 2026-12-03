@@ -162,6 +162,11 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 			errorMessage = "Notaris tidak ditemukan.";
 			return;
 		}
+		if (isWaitingApproval(entity.getStatus())) {
+			errorMessage = "Notaris sedang dalam proses approval. Perubahan status belum dapat disubmit.";
+			targetStatus = null;
+			return;
+		}
 		selectedNotaryId = id;
 		selectedNotary = entity;
 		if (!isTransitionAllowed(entity.getListingStatusTampil(), target)) {
@@ -230,6 +235,10 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 			Notary entity = notaryService.findById(selectedNotaryId);
 			if (entity == null) {
 				errorMessage = "Notaris tidak ditemukan.";
+				return;
+			}
+			if (isWaitingApproval(entity.getStatus())) {
+				errorMessage = "Notaris sedang dalam proses approval. Perubahan status belum dapat disubmit.";
 				return;
 			}
 			boolean resubmit = StringUtils.equals(NotaryConstants.STATUS_REVISION, entity.getStatus())
@@ -331,8 +340,13 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 		return StringUtils.equals(NotaryConstants.HISTORY_REVISION_SPV_TO_LEGAL, historyList.get(0).getStatus());
 	}
 
-	private boolean isKnownTarget(String target) {
-		return StringUtils.equals(NotaryConstants.LISTING_STATUS_ACTIVE, target)
+	private boolean isWaitingApproval(String status) {
+		return StringUtils.equals(NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER, status)
+				|| StringUtils.equals(NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL, status)
+				|| StringUtils.equals(NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL, status);
+	}
+
+	private boolean isKnownTarget(String target) {		return StringUtils.equals(NotaryConstants.LISTING_STATUS_ACTIVE, target)
 				|| StringUtils.equals(NotaryConstants.LISTING_STATUS_FREEZE, target)
 				|| StringUtils.equals(NotaryConstants.LISTING_STATUS_DELISTING, target);
 	}
