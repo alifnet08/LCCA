@@ -281,6 +281,16 @@ public class Notary extends BaseEntity implements Serializable {
 		return listingStatus;
 	}
 
+	public String getListingStatusTampil() {
+		if (NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_FREEZE.equals(jenisPengajuan)) {
+			return NotaryConstants.LISTING_STATUS_FREEZE;
+		}
+		if (NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_DELISTING.equals(jenisPengajuan)) {
+			return NotaryConstants.LISTING_STATUS_DELISTING;
+		}
+		return getListingStatusLabel();
+	}
+
 	public String getPendingListingStatus() {
 		return pendingListingStatus;
 	}

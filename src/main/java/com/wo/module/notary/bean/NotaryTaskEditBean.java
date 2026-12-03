@@ -247,6 +247,13 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 		if (approved && StringUtils.isNotBlank(notary.getPendingListingStatus())) {
 			notary.setListingStatus(notary.getPendingListingStatus());
 		}
+		if (!approved) {
+			if (StringUtils.isNotBlank(notary.getJenisBeforeCatatan())) {
+				notary.setJenisPengajuan(notary.getJenisBeforeCatatan());
+			} else {
+				notary.setJenisPengajuan(NotaryConstants.jenisCatatanKhusus(notary.getListingStatus()));
+			}
+		}
 		notary.setPendingListingStatus(null);
 		notary.setJenisBeforeCatatan(null);
 	}

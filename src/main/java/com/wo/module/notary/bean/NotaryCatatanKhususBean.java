@@ -164,7 +164,7 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 		}
 		selectedNotaryId = id;
 		selectedNotary = entity;
-		if (!isTransitionAllowed(entity.getListingStatusLabel(), target)) {
+		if (!isTransitionAllowed(entity.getListingStatusTampil(), target)) {
 			errorMessage = "Perubahan status tidak diizinkan.";
 			selectedNotaryId = null;
 		}
@@ -245,7 +245,7 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 				errorMessage = "Notaris sedang dalam proses pengajuan.";
 				return;
 			}
-			if (!isTransitionAllowed(entity.getListingStatusLabel(), targetStatus)) {
+			if (!isTransitionAllowed(entity.getListingStatusTampil(), targetStatus)) {
 				errorMessage = "Perubahan status tidak diizinkan.";
 				return;
 			}
@@ -260,8 +260,10 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 				entity.setListingStatus(NotaryConstants.LISTING_STATUS_ACTIVE);
 			}
 			if (!resubmit) {
+				if (!NotaryConstants.isCatatanKhususJenis(entity.getJenisPengajuan())) {
+					entity.setJenisBeforeCatatan(entity.getJenisPengajuan());
+				}
 				entity.setJenisPengajuan(NotaryConstants.jenisCatatanKhusus(targetStatus));
-				entity.setJenisBeforeCatatan(null);
 				entity.setTanggalPengajuan(new Date());
 				if (StringUtils.equals(NotaryConstants.LISTING_STATUS_FREEZE, targetStatus)) {
 					entity.setNotaryNo(notaryService.generateNoPengajuan(
