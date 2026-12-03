@@ -120,7 +120,7 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 		if (StringUtils.isNotBlank(areaCode)) {
 			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA_CODE, areaCode));
 		}
-		searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
+		searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, "Y"));
 		tableModel.setSearchCriteria(searchCriteria);
 	}
 
