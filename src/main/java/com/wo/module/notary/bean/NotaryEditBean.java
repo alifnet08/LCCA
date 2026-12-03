@@ -413,6 +413,10 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 			return;
 		}
 		if (StringUtils.equals(NotaryConstants.STATUS_REJECTED, notary.getStatus())) {
+			if (isRejectedSupportingResubmit()) {
+				isViewOnly = false;
+				return;
+			}
 			isViewOnly = true;
 			return;
 		}
@@ -430,6 +434,21 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 		}
 	}
 
+	private boolean isRejectedSupportingResubmit() {
+		if (notary == null || !StringUtils.equals(NotaryConstants.STATUS_REJECTED, notary.getStatus())) {
+			return false;
+		}
+		if (!pengajuanPerpanjangan && !pengajuanUpdateDokumen) {
+			return false;
+		}
+		boolean fromTask = false;
+		if (facesUtil != null) {
+			Object marker = facesUtil.getSessionAttribute(NotaryConstants.SESSION_FROM_TASK);
+			fromTask = marker != null && "Y".equalsIgnoreCase(marker.toString());
+		}
+		return !fromTask;
+	}
+
 	public void save() {
 		try {
 			if (Boolean.TRUE.equals(isViewOnly)) {
@@ -437,7 +456,8 @@ public class NotaryEditBean extends CommonBean implements Serializable {
 				return;
 			}
 			boolean revisionForLegal = isRevisionForLegal(notary);
-			if (notary != null && StringUtils.equals(NotaryConstants.STATUS_REJECTED, notary.getStatus())) {
+			if (notary != null && StringUtils.equals(NotaryConstants.STATUS_REJECTED, notary.getStatus())
+					&& !isRejectedSupportingResubmit()) {
 				facesUtil.addErrMessage("Pengajuan yang ditolak hanya dapat dilihat.");
 				return;
 			}
