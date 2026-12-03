@@ -13,6 +13,7 @@ import javax.faces.event.ActionEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
+import org.primefaces.model.StreamedContent;
 
 import com.wo.module.common.bean.CommonBean;
 import com.wo.module.common.constant.Constants;
@@ -109,6 +110,10 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 	}
 
 	public void search(ActionEvent actionEvent) {
+		tableModel.setSearchCriteria(buildSearchCriteria());
+	}
+
+	private List<SearchObject> buildSearchCriteria() {
 		List<SearchObject> searchCriteria = new ArrayList<SearchObject>();
 		if (StringUtils.isNotBlank(area)) {
 			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA, area));
@@ -141,7 +146,18 @@ public class NotaryTaskBean extends CommonBean implements Serializable {
 		} else if (StringUtils.equalsIgnoreCase(NotaryConstants.STATUS_FILTER_WAITING_APPROVAL, statusPengajuan)) {
 			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_WAITING_APPROVAL, "Y"));
 		}
-		tableModel.setSearchCriteria(searchCriteria);
+		return searchCriteria;
+	}
+
+	public StreamedContent getDataPostProcessXLS() {
+		StreamedContent downloadExcelSc = null;
+		try {
+			List<Notary> listDataXls = notaryService.searchData(buildSearchCriteria(), 0, Integer.MAX_VALUE, null, null);
+			downloadExcelSc = notaryService.generateTaskDataExcel(listDataXls);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return downloadExcelSc;
 	}
 
 	public void reset(ActionEvent actionEvent) {

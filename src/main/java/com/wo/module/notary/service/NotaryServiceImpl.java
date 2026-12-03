@@ -14,9 +14,12 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import javax.faces.model.SelectItem;
 
@@ -326,9 +329,94 @@ public class NotaryServiceImpl implements NotaryService {
 		String bulan = monthFormat.format(now);
 		String tahun = yearFormat.format(now);
 		String numberPrefix = prefix + "." + bulan + "." + tahun + ".";
-		int nextSeq = countHistoryByJenis(jenisForPrefix(prefix)) + 1;
+
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(now);
+		calendar.set(Calendar.DAY_OF_MONTH, 1);
+		calendar.set(Calendar.HOUR_OF_DAY, 0);
+		calendar.set(Calendar.MINUTE, 0);
+		calendar.set(Calendar.SECOND, 0);
+		calendar.set(Calendar.MILLISECOND, 0);
+		Date periodStart = calendar.getTime();
+		calendar.add(Calendar.MONTH, 1);
+		Date periodEnd = calendar.getTime();
+
+		int maxSeq = 0;
+		try {
+			maxSeq = parseSequenceNumber(notaryDao.getLastNoPengajuan(numberPrefix + "%"), numberPrefix);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		int perubahanSeq = countPerubahanSubmissions(jenisForPrefix(prefix), numberPrefix, periodStart, periodEnd);
+		int nextSeq = Math.max(maxSeq, perubahanSeq) + 1;
+
 		DecimalFormat seqFormat = new DecimalFormat("0000");
 		return numberPrefix + seqFormat.format(nextSeq);
+	}
+
+	private int parseSequenceNumber(String noPengajuan, String numberPrefix) {
+		if (StringUtils.isBlank(noPengajuan) || !noPengajuan.startsWith(numberPrefix)) {
+			return 0;
+		}
+		String seqPart = noPengajuan.substring(numberPrefix.length());
+		try {
+			return Integer.parseInt(seqPart);
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	/**
+	 * Menghitung nomor urut berikutnya dari field Perubahan pada History Notaris.
+	 * Setiap baris history yang memulai pengajuan (status "Submit ...") menandai satu
+	 * Perubahan jenis pengajuan, sehingga jumlah Perubahan untuk jenis tersebut pada
+	 * bulan berjalan menjadi dasar sequence. Nomor yang sudah pernah terbit tetap
+	 * dipertimbangkan agar tidak terjadi duplikasi.
+	 */
+	private int countPerubahanSubmissions(String jenisPengajuan, String numberPrefix, Date periodStart, Date periodEnd) {
+		if (StringUtils.isBlank(jenisPengajuan)) {
+			return 0;
+		}
+		List<NotaryHistory> rows;
+		try {
+			rows = notaryHistoryDao.searchHistory(null);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+		if (rows == null) {
+			return 0;
+		}
+		Set<String> submissions = new HashSet<String>();
+		int maxSeq = 0;
+		for (int i = 0; i < rows.size(); i++) {
+			NotaryHistory row = rows.get(i);
+			if (row == null || row.getCreationDate() == null) {
+				continue;
+			}
+			if (row.getCreationDate().before(periodStart) || !row.getCreationDate().before(periodEnd)) {
+				continue;
+			}
+			int seq = parseSequenceNumber(row.getNotaryNo(), numberPrefix);
+			if (seq > maxSeq) {
+				maxSeq = seq;
+			}
+			String status = row.getStatus();
+			if (StringUtils.isBlank(status) || !status.startsWith("Submit")) {
+				continue;
+			}
+			String perubahan = StringUtils.defaultIfBlank(row.getJenisPengajuan(),
+					inferJenisFromStatus(status, null));
+			if (!StringUtils.equals(jenisPengajuan, perubahan)) {
+				continue;
+			}
+			String key = row.getNotaryNo();
+			if (StringUtils.isBlank(key)) {
+				key = "H" + row.getNotaryHistoryId();
+			}
+			submissions.add(key);
+		}
+		return Math.max(maxSeq, submissions.size());
 	}
 
 	private String jenisForPrefix(String prefix) {
@@ -348,21 +436,6 @@ public class NotaryServiceImpl implements NotaryService {
 			return NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS;
 		}
 		return NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU;
-	}
-
-	private int countHistoryByJenis(String jenisPengajuan) {
-		List<NotaryHistory> rows = searchHistory(null, null, null);
-		int count = 0;
-		if (rows == null) {
-			return count;
-		}
-		for (int i = 0; i < rows.size(); i++) {
-			NotaryHistory row = rows.get(i);
-			if (row != null && StringUtils.equals(jenisPengajuan, row.getJenisPengajuan())) {
-				count++;
-			}
-		}
-		return count;
 	}
 
 	private void persistNotaryDocuments(Notary entity) {
@@ -961,6 +1034,82 @@ public class NotaryServiceImpl implements NotaryService {
 		return headerStyle;
 	}
 	
+	@Override
+	public StreamedContent generateTaskDataExcel(List<Notary> listDataXls) throws Exception {
+		ByteArrayInputStream bais = null;
+		ByteArrayOutputStream baos = null;
+		DefaultStreamedContent streamContent = null;
+		Workbook wb = new HSSFWorkbook();
+		Sheet sheet = wb.createSheet("DaftarNotaris");
+		SimpleDateFormat sdfConvert = new SimpleDateFormat(CommonConstants.INPUT_DATE_FORMAT);
+
+		Row headerRow = sheet.createRow(0);
+		String[] headers = { "No Pengajuan", "Nama Notaris", "Nama Pengusul", "Jenis Pengajuan", "Kategori",
+				"Tanggal Submit", "Status Pengajuan", "Catatan Revisi/Reject" };
+		for (int i = 0; i < headers.length; i++) {
+			Cell cell = headerRow.createCell(i);
+			cell.setCellStyle(buildStyleForDataHeaderCenter(wb));
+			cell.setCellValue(headers[i]);
+		}
+
+		int rowNum = 1;
+		if (listDataXls != null) {
+			for (int i = 0; i < listDataXls.size(); i++) {
+				Notary data = listDataXls.get(i);
+				if (data == null) {
+					continue;
+				}
+				Row row = sheet.createRow(rowNum);
+				row.createCell(0).setCellValue(StringUtils.defaultString(data.getNotaryNo()));
+				row.createCell(1).setCellValue(StringUtils.defaultString(data.getNotaryName()));
+				row.createCell(2).setCellValue(StringUtils.defaultString(data.getUserPengajuDisplay()));
+				row.createCell(3).setCellValue(StringUtils.defaultString(data.getJenisPengajuanTampil()));
+				row.createCell(4).setCellValue(data.getNotaryCategoryLabel());
+				row.createCell(5).setCellValue(data.getTanggalPengajuan() != null
+						? sdfConvert.format(data.getTanggalPengajuan())
+						: "");
+				row.createCell(6).setCellValue(StringUtils.defaultString(data.getStatus()));
+				row.createCell(7).setCellValue(StringUtils.defaultString(data.getCatatanRevisi()));
+				rowNum++;
+			}
+		}
+
+		try {
+			for (int i = 0; i < headers.length; i++) {
+				sheet.autoSizeColumn(i);
+			}
+			baos = new ByteArrayOutputStream();
+			wb.write(baos);
+		} catch (IOException e) {
+			if (baos != null) {
+				try {
+					baos.close();
+				} catch (IOException e2) {
+					// do nothing
+				}
+			}
+			return null;
+		}
+
+		try {
+			bais = new ByteArrayInputStream(baos.toByteArray());
+			SimpleDateFormat sdfTemp = new SimpleDateFormat("yyyymmddHHmmss");
+			String fileName = NotaryConstants.TEMPLATE_FILE_NAME + "_" + sdfTemp.format(new Date()) + ".xls";
+			streamContent = new DefaultStreamedContent(bais, "application/xls", fileName);
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				baos.close();
+				bais.close();
+			} catch (IOException e) {
+				// do nothing
+			}
+		}
+
+		return streamContent;
+	}
+
 	public StreamedContent generateDataError(List<SelectItem> dataErrorList) throws Exception {
 		ByteArrayInputStream bais = null;
 		ByteArrayOutputStream baos = null;

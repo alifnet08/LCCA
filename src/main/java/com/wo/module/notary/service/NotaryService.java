@@ -41,6 +41,8 @@ public interface NotaryService extends RetrieverDataPage<Notary> {
 	public NotaryVo saveUpload(UploadedFile fileUploadCpsa, FacesUtil facesUtil);
 	
 	public StreamedContent generateDataExcel(List<Notary> listDataXls, List<SelectItem> categoryList) throws Exception;
+
+	public StreamedContent generateTaskDataExcel(List<Notary> listDataXls) throws Exception;
 	
 	public StreamedContent generateDataError(List<SelectItem> errorList)  throws Exception;
 	

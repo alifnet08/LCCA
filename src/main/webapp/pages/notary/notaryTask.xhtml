@@ -57,6 +57,14 @@
 										update="tableSearch notaryNameFilter areaFilter jenisPengajuanFilter statusPengajuanFilter" styleClass="btn btn-default btn-flat tl-label"
 										actionListener="#{notaryTaskBean.reset}"></p:commandButton></li>
 							</ul>
+							<ul class="no-margin no-padding pull-right">
+								<p:remoteCommand name="onclickDownload" update="@form"></p:remoteCommand>
+								<li><h:commandLink styleClass="btn btn-warning tl-label" onclick="onclickDownload();PF('statusDialog').hide();">
+										<i class="fa fa-table"></i> &nbsp;
+										<h:outputText value="#{msg.formExternalRegulationExportToExcel}" />
+										<p:fileDownload value="#{notaryTaskBean.dataPostProcessXLS}" />
+									</h:commandLink></li>
+							</ul>
 						</div>
 					</div>
 					<div class="col-lg-12">&nbsp;</div>

@@ -98,7 +98,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_NOTARY_NAME, notaryName));
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_AREA_CODE, areaCode));
 			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_JENIS_PENGAJUAN, jenisPengajuan));
-			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
+			exportCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, "Y"));
 			List<Notary> listDataXls = notaryService.searchData(exportCriteria, 0, Integer.MAX_VALUE, null, null);
 			
 			downloadExcelSc = notaryService.generateDataExcel(listDataXls, categoryList);
@@ -157,7 +157,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		if (jenisPengajuan != null && !jenisPengajuan.isEmpty()) {
 			searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_JENIS_PENGAJUAN, jenisPengajuan));
 		}
-		searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_STATUS, NotaryConstants.STATUS_COMPLETE));
+		searchCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, "Y"));
 
 		tableModel.setSearchCriteria(searchCriteria);
 		
