@@ -167,6 +167,11 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 			targetStatus = null;
 			return;
 		}
+		if (!canSubmitForStatus(entity)) {
+			errorMessage = "Notaris sedang dalam proses pengajuan.";
+			targetStatus = null;
+			return;
+		}
 		selectedNotaryId = id;
 		selectedNotary = entity;
 		if (!isTransitionAllowed(entity.getListingStatusTampil(), target)) {
@@ -250,7 +255,7 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 					return;
 				}
 				targetStatus = entity.getPendingListingStatus();
-			} else if (!StringUtils.equals(NotaryConstants.STATUS_COMPLETE, entity.getStatus())) {
+			} else if (!canSubmitForStatus(entity)) {
 				errorMessage = "Notaris sedang dalam proses pengajuan.";
 				return;
 			}
@@ -341,6 +346,18 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 			return false;
 		}
 		return StringUtils.equals(NotaryConstants.HISTORY_REVISION_SPV_TO_LEGAL, historyList.get(0).getStatus());
+	}
+
+	private boolean canSubmitForStatus(Notary entity) {
+		if (entity == null) {
+			return false;
+		}
+		String status = entity.getStatus();
+		if (StringUtils.equals(NotaryConstants.STATUS_COMPLETE, status)
+				|| StringUtils.equals(NotaryConstants.STATUS_REJECTED, status)) {
+			return true;
+		}
+		return StringUtils.equals(NotaryConstants.STATUS_REVISION, status) && entity.isCatatanKhususPengajuan();
 	}
 
 	private boolean isWaitingApproval(String status) {
