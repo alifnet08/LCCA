@@ -300,7 +300,7 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		perpanjanganListAll = new ArrayList<Notary>();
 		try {
 			List<SearchObject> pickerCriteria = new ArrayList<SearchObject>();
-			pickerCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, "Y"));
+			pickerCriteria.add(new DefaultSearchObject(NotaryConstants.SEARCH_BY_PICKER_NOTARIS, "Y"));
 			List<Notary> rawList = notaryService.searchData(pickerCriteria, 0, 5000, null, null);
 			perpanjanganListAll = uniqueNotariesById(rawList);
 			applyPickerFilter();

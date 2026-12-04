@@ -280,6 +280,9 @@ public class NotaryCatatanKhususBean extends CommonBean implements Serializable 
 				} else if (StringUtils.equals(NotaryConstants.LISTING_STATUS_DELISTING, targetStatus)) {
 					entity.setNotaryNo(notaryService.generateNoPengajuan(
 							NotaryConstants.PREFIX_NO_PENGAJUAN_CATATAN_KHUSUS_DELISTING));
+				} else {
+					entity.setNotaryNo(notaryService.generateNoPengajuan(
+							NotaryConstants.PREFIX_NO_PENGAJUAN_CATATAN_KHUSUS));
 				}
 			}
 			if (!resubmit) {

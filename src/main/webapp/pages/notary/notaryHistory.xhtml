@@ -63,30 +63,27 @@
 								rowStyleClass="#{statIndex%2 == 1 ? 'odd' : null}"
 								paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
 
-								<p:column headerText="Nama Notaris">
+								<p:column headerText="Nama Notaris" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.notary.notaryName}" />
 								</p:column>
-								<p:column headerText="Alamat Notaris">
+								<p:column headerText="Alamat Notaris" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.notary.address}" />
 								</p:column>
-								<p:column headerText="Region">
-									<h:outputText value="#{vo.notary.area}" />
-								</p:column>
-								<p:column headerText="Kategori">
+								<p:column headerText="Kategori" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.notary.notaryCategoryLabel}" />
 								</p:column>
-								<p:column headerText="No Pengajuan">
+								<p:column headerText="No Pengajuan" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.notaryNo}" />
 								</p:column>
-								<p:column headerText="Perubahan">
+								<p:column headerText="Perubahan" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.perubahan}" />
 								</p:column>
-								<p:column headerText="Tanggal Perubahan">
+								<p:column headerText="Tanggal Perubahan" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.creationDate}">
 										<f:convertDateTime pattern="dd-MMM-yyyy" locale="en" />
 									</h:outputText>
 								</p:column>
-								<p:column headerText="Remarks">
+								<p:column headerText="Remarks" headerStyle="text-align:left;" style="text-align:left;">
 									<h:outputText value="#{vo.catatanRevisi}" />
 								</p:column>
 							</p:dataTable>

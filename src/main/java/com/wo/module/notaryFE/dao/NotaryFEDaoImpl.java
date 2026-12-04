@@ -106,6 +106,7 @@ public class NotaryFEDaoImpl extends GenericDAOHibernate<Notary, Long>
 		sb.append("       ,n.NOTARY_NAME ");
 		sb.append("       ,n.NOTE ");
 		sb.append("       ,n.TANGGAL_BERAKHIR_PKS ");
+		sb.append("       ,n.WORK_AREA ");
 		sb.append(" FROM WO_MST_NOTARY n ");
 		sb.append(" WHERE 1 = 1 ");
 		sb.append("     AND n.ENABLED_FLAG = 'Y' ");
@@ -141,6 +142,9 @@ public class NotaryFEDaoImpl extends GenericDAOHibernate<Notary, Long>
 				data.setNote(obj[12] != null ? (String) obj[12] : null);
 				if (obj.length > 13 && obj[13] != null) {
 					data.setTanggalBerakhirPks((java.util.Date) obj[13]);
+				}
+				if (obj.length > 14 && obj[14] != null) {
+					data.setWorkArea((String) obj[14]);
 				}
 				
 				vo.add(data);

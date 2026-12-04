@@ -19,6 +19,8 @@ public interface NotaryDao extends GenericDAO<Notary, Long>, RetrieverDataPage<N
 
 	public String getLastNoPengajuan(String prefixLike) throws Exception;
 
+	public boolean isNoPengajuanUsed(String noPengajuan) throws Exception;
+
 	public List<Notary> findActiveByPhoneNo(String phoneNo);
 
 }

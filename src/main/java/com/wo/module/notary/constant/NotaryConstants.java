@@ -51,6 +51,7 @@ public abstract class NotaryConstants {
 	public final static String NAVIGATE_HISTORY = "notaryHistory.faces";
 	public final static String SEARCH_BY_STATUS = "SEARCH_BY_STATUS";
 	public final static String SEARCH_BY_DAFTAR_NOTARIS = "SEARCH_BY_DAFTAR_NOTARIS";
+	public final static String SEARCH_BY_PICKER_NOTARIS = "SEARCH_BY_PICKER_NOTARIS";
 	public final static String SEARCH_BY_WAITING_APPROVAL = "SEARCH_BY_WAITING_APPROVAL";
 	public final static String SEARCH_BY_USER_PENGAJU = "SEARCH_BY_USER_PENGAJU";
 	public final static String SEARCH_BY_MAKER_TASK = "SEARCH_BY_MAKER_TASK";

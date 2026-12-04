@@ -22,6 +22,7 @@ public class NotaryFEVo implements Serializable{
 	private String notaryName;
 	private String note;
 	private Date tanggalBerakhirPks;
+	private String workArea;
 	
 	public Long getNotaryId() {
 		return notaryId;
@@ -118,5 +119,20 @@ public class NotaryFEVo implements Serializable{
 	public void setTanggalBerakhirPks(Date tanggalBerakhirPks) {
 		this.tanggalBerakhirPks = tanggalBerakhirPks;
 	}
-	
+
+	public String getWorkArea() {
+		return workArea;
+	}
+
+	public void setWorkArea(String workArea) {
+		this.workArea = workArea;
+	}
+
+	public String getWilayahTampil() {
+		if (workArea != null && workArea.trim().length() > 0) {
+			return workArea;
+		}
+		return area;
+	}
+
 }

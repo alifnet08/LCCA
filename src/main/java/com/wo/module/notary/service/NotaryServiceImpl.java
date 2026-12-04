@@ -16,10 +16,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
 import javax.faces.model.SelectItem;
 
@@ -347,11 +345,26 @@ public class NotaryServiceImpl implements NotaryService {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		int perubahanSeq = countPerubahanSubmissions(jenisForPrefix(prefix), numberPrefix, periodStart, periodEnd);
-		int nextSeq = Math.max(maxSeq, perubahanSeq) + 1;
+		int historySeq = maxHistorySequence(numberPrefix, periodStart, periodEnd);
+		int nextSeq = Math.max(maxSeq, historySeq) + 1;
 
 		DecimalFormat seqFormat = new DecimalFormat("0000");
-		return numberPrefix + seqFormat.format(nextSeq);
+		String noPengajuan;
+		while (true) {
+			noPengajuan = numberPrefix + seqFormat.format(nextSeq);
+			nextSeq++;
+			boolean used;
+			try {
+				used = notaryDao.isNoPengajuanUsed(noPengajuan);
+			} catch (Exception e) {
+				e.printStackTrace();
+				break;
+			}
+			if (!used) {
+				break;
+			}
+		}
+		return noPengajuan;
 	}
 
 	private int parseSequenceNumber(String noPengajuan, String numberPrefix) {
@@ -367,16 +380,11 @@ public class NotaryServiceImpl implements NotaryService {
 	}
 
 	/**
-	 * Menghitung nomor urut berikutnya dari field Perubahan pada History Notaris.
-	 * Setiap baris history yang memulai pengajuan (status "Submit ...") menandai satu
-	 * Perubahan jenis pengajuan, sehingga jumlah Perubahan untuk jenis tersebut pada
-	 * bulan berjalan menjadi dasar sequence. Nomor yang sudah pernah terbit tetap
-	 * dipertimbangkan agar tidak terjadi duplikasi.
+	 * Mengambil nomor urut terbesar yang pernah terbit pada History Notaris
+	 * (field Perubahan) untuk periode berjalan, agar sequence tiap tipe pengajuan
+	 * tetap berurutan dan nomor yang sudah dipakai tidak terbit ulang.
 	 */
-	private int countPerubahanSubmissions(String jenisPengajuan, String numberPrefix, Date periodStart, Date periodEnd) {
-		if (StringUtils.isBlank(jenisPengajuan)) {
-			return 0;
-		}
+	private int maxHistorySequence(String numberPrefix, Date periodStart, Date periodEnd) {
 		List<NotaryHistory> rows;
 		try {
 			rows = notaryHistoryDao.searchHistory(null);
@@ -387,7 +395,6 @@ public class NotaryServiceImpl implements NotaryService {
 		if (rows == null) {
 			return 0;
 		}
-		Set<String> submissions = new HashSet<String>();
 		int maxSeq = 0;
 		for (int i = 0; i < rows.size(); i++) {
 			NotaryHistory row = rows.get(i);
@@ -401,41 +408,8 @@ public class NotaryServiceImpl implements NotaryService {
 			if (seq > maxSeq) {
 				maxSeq = seq;
 			}
-			String status = row.getStatus();
-			if (StringUtils.isBlank(status) || !status.startsWith("Submit")) {
-				continue;
-			}
-			String perubahan = StringUtils.defaultIfBlank(row.getJenisPengajuan(),
-					inferJenisFromStatus(status, null));
-			if (!StringUtils.equals(jenisPengajuan, perubahan)) {
-				continue;
-			}
-			String key = row.getNotaryNo();
-			if (StringUtils.isBlank(key)) {
-				key = "H" + row.getNotaryHistoryId();
-			}
-			submissions.add(key);
 		}
-		return Math.max(maxSeq, submissions.size());
-	}
-
-	private String jenisForPrefix(String prefix) {
-		if (StringUtils.equals(NotaryConstants.PREFIX_NO_PENGAJUAN_PERPANJANGAN, prefix)) {
-			return NotaryConstants.JENIS_PENGAJUAN_PERPANJANGAN;
-		}
-		if (StringUtils.equals(NotaryConstants.PREFIX_NO_PENGAJUAN_UPDATE_DOKUMEN, prefix)) {
-			return NotaryConstants.JENIS_PENGAJUAN_UPDATE_DOKUMEN;
-		}
-		if (StringUtils.equals(NotaryConstants.PREFIX_NO_PENGAJUAN_CATATAN_KHUSUS_FREEZE, prefix)) {
-			return NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_FREEZE;
-		}
-		if (StringUtils.equals(NotaryConstants.PREFIX_NO_PENGAJUAN_CATATAN_KHUSUS_DELISTING, prefix)) {
-			return NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS_DELISTING;
-		}
-		if (StringUtils.equals(NotaryConstants.PREFIX_NO_PENGAJUAN_CATATAN_KHUSUS, prefix)) {
-			return NotaryConstants.JENIS_PENGAJUAN_CATATAN_KHUSUS;
-		}
-		return NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU;
+		return maxSeq;
 	}
 
 	private void persistNotaryDocuments(Notary entity) {

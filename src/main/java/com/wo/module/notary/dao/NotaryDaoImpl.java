@@ -65,10 +65,11 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_STATUS, col)) {
 						sb.append(" and ct.STATUS = :status ");
 					}
-					if (StringUtils.equals(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, col)) {
+					if (StringUtils.equals(NotaryConstants.SEARCH_BY_DAFTAR_NOTARIS, col)
+							|| StringUtils.equals(NotaryConstants.SEARCH_BY_PICKER_NOTARIS, col)) {
 						sb.append(" and (NVL(ct.JENIS_PENGAJUAN, ' ') <> '");
 						sb.append(NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU);
-						sb.append("' or ct.STATUS not in ('");
+						sb.append("' or (ct.STATUS is not null and TRIM(ct.STATUS) <> '' and ct.STATUS not in ('");
 						sb.append(NotaryConstants.STATUS_REJECTED);
 						sb.append("','");
 						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER);
@@ -76,7 +77,16 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL);
 						sb.append("','");
 						sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL);
-						sb.append("')) ");
+						sb.append("'))) ");
+						if (StringUtils.equals(NotaryConstants.SEARCH_BY_PICKER_NOTARIS, col)) {
+							sb.append(" and NVL(ct.STATUS, ' ') not in ('");
+							sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_CDU_CHECKER);
+							sb.append("','");
+							sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_LEGAL);
+							sb.append("','");
+							sb.append(NotaryConstants.STATUS_WAITING_APPROVAL_SPV_LEGAL);
+							sb.append("') ");
+						}
 					}
 					if (StringUtils.equals(NotaryConstants.SEARCH_BY_WAITING_APPROVAL, col)) {
 						sb.append(" and (ct.STATUS = '");
@@ -379,6 +389,25 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 		query.setParameter("prefixLike", prefixLike);
 		Object result = query.getSingleResult();
 		return result != null ? result.toString() : null;
+	}
+
+	@Override
+	public boolean isNoPengajuanUsed(String noPengajuan) throws Exception {
+		if (StringUtils.isBlank(noPengajuan)) {
+			return false;
+		}
+		Query notaryQuery = getSession().createSQLQuery(
+				"SELECT COUNT(1) FROM WO_MST_NOTARY ct WHERE ct.NO_PENGAJUAN = :noPengajuan ");
+		notaryQuery.setParameter("noPengajuan", noPengajuan);
+		Number notaryCount = (Number) notaryQuery.getSingleResult();
+		if (notaryCount != null && notaryCount.longValue() > 0) {
+			return true;
+		}
+		Query historyQuery = getSession().createSQLQuery(
+				"SELECT COUNT(1) FROM WO_MST_NOTARY_HISTORY h WHERE h.NO_PENGAJUAN = :noPengajuan ");
+		historyQuery.setParameter("noPengajuan", noPengajuan);
+		Number historyCount = (Number) historyQuery.getSingleResult();
+		return historyCount != null && historyCount.longValue() > 0;
 	}
 
 	@Override
