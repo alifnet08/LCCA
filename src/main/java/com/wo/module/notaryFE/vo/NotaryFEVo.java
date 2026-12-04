@@ -128,11 +128,4 @@ public class NotaryFEVo implements Serializable{
 		this.workArea = workArea;
 	}
 
-	public String getWilayahTampil() {
-		if (workArea != null && workArea.trim().length() > 0) {
-			return workArea;
-		}
-		return area;
-	}
-
 }
