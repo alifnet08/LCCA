@@ -157,10 +157,8 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 			} else if ("REJECT".equals(actionType)) {
 				if (isCatatanKhususRequest()) {
 					applyCatatanKhusus(false);
-					nextStatus = NotaryConstants.STATUS_COMPLETE;
-				} else {
-					nextStatus = NotaryConstants.STATUS_REJECTED;
 				}
+				nextStatus = NotaryConstants.STATUS_REJECTED;
 				historyStatus = "Reject";
 			} else {
 				nextStatus = NotaryConstants.STATUS_REVISION;
@@ -246,13 +244,6 @@ public class NotaryTaskEditBean extends CommonBean implements Serializable {
 	private void applyCatatanKhusus(boolean approved) {
 		if (approved && StringUtils.isNotBlank(notary.getPendingListingStatus())) {
 			notary.setListingStatus(notary.getPendingListingStatus());
-		}
-		if (!approved) {
-			if (StringUtils.isNotBlank(notary.getJenisBeforeCatatan())) {
-				notary.setJenisPengajuan(notary.getJenisBeforeCatatan());
-			} else {
-				notary.setJenisPengajuan(NotaryConstants.jenisCatatanKhusus(notary.getListingStatus()));
-			}
 		}
 		notary.setPendingListingStatus(null);
 		notary.setJenisBeforeCatatan(null);
