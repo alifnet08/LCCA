@@ -42,8 +42,8 @@ public abstract class NotaryConstants {
 	public final static String STATUS_FILTER_ALL = "All";
 	public final static String STATUS_FILTER_REJECTED = "Rejected";
 	public final static String STATUS_FILTER_WAITING_APPROVAL = "Waiting Approval";
-	public final static String RESPONSIBILITY_CDU_CHECKER = "Role CDU Checker";
-	public final static String RESPONSIBILITY_CDU_MAKER = "Role CDU Maker";
+	public final static String RESPONSIBILITY_CDU_CHECKER = "CDU Checker";
+	public final static String RESPONSIBILITY_CDU_MAKER = "CDU Maker";
 	public final static String RESPONSIBILITY_LEGAL = "Legal";
 	public final static String RESPONSIBILITY_SPV_LEGAL = "SPV Legal";
 	public final static String NAVIGATE_TASK = "notaryTask.faces";
