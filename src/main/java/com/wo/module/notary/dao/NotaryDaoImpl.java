@@ -69,6 +69,8 @@ public class NotaryDaoImpl extends GenericDAOHibernate<Notary, Long> implements 
 							|| StringUtils.equals(NotaryConstants.SEARCH_BY_PICKER_NOTARIS, col)) {
 						sb.append(" and (NVL(ct.JENIS_PENGAJUAN, ' ') <> '");
 						sb.append(NotaryConstants.JENIS_PENGAJUAN_NOTARIS_BARU);
+						sb.append("' or UPPER(TRIM(NVL(ct.STATUS, ' '))) = '");
+						sb.append(NotaryConstants.STATUS_COMPLETE.toUpperCase());
 						sb.append("' or (ct.STATUS is not null and TRIM(ct.STATUS) <> '' and ct.STATUS not in ('");
 						sb.append(NotaryConstants.STATUS_REJECTED);
 						sb.append("','");
