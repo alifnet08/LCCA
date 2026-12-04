@@ -39,13 +39,15 @@
 		<h:outputText value="#{msg.formNotaryTitle}" />
 	</ui:define>
 	<ui:define name="buttonAdd">
-		<ul class="action list-inline">
-			<li><p:commandLink process="@this" ajax="true" styleClass="tl-label"
-					onclick="PF('dlgJenisPengajuan').show(); return false;">
-					<i class="fa fa-fw fa-plus" aria-hidden="true"></i>
-					<h:outputText value="#{msg.buttonAdd}" />
-				</p:commandLink></li>
-		</ul>
+		<ui:fragment rendered="#{notaryBean.showAddButton}">
+			<ul class="action list-inline">
+				<li><p:commandLink process="@this" ajax="true" styleClass="tl-label"
+						onclick="PF('dlgJenisPengajuan').show(); return false;">
+						<i class="fa fa-fw fa-plus" aria-hidden="true"></i>
+						<h:outputText value="#{msg.buttonAdd}" />
+					</p:commandLink></li>
+			</ul>
+		</ui:fragment>
 	</ui:define>
 
 

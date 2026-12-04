@@ -92,6 +92,9 @@
 								<p:column headerText="Kategori">
 									<h:outputLabel value="#{vo.notaryCategory.nameIn}" />
 								</p:column>
+								<p:column headerText="Wilayah">
+									<h:outputLabel value="#{vo.workArea}" />
+								</p:column>
 								<p:column headerText="Tanggal Submit">
 									<h:outputLabel value="#{vo.tanggalPengajuan}">
 										<f:convertDateTime pattern="dd-MMM-yyyy" locale="en" />

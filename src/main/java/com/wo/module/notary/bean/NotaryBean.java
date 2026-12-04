@@ -42,6 +42,10 @@ import com.wo.module.notary.service.NotaryService;
 import com.wo.module.notary.vo.NotaryVo;
 import com.wo.module.parameter.model.ParameterDetail;
 import com.wo.module.parameter.model.ParameterHeader;
+import com.wo.module.responsibility.model.Responsibility;
+import com.wo.module.responsibility.service.ResponsibilityService;
+import com.wo.module.user.model.User;
+import com.wo.module.user.service.UserService;
 
 public class NotaryBean extends CommonBean  implements Serializable {
 
@@ -58,6 +62,9 @@ public class NotaryBean extends CommonBean  implements Serializable {
 	private boolean flagError;
 	
 	private NotaryService notaryService;
+	private UserService userService;
+	private ResponsibilityService responsibilityService;
+	private String currentResponsibilityName;
 
 	private DBLazyDataModel<Notary> tableModel;
 	
@@ -116,7 +123,37 @@ public class NotaryBean extends CommonBean  implements Serializable {
 		paging = Constants.DEFAULT_PAGING_NUMBER;
 		tableModel = new DBLazyDataModel<Notary>(notaryService, paging);
 		flagError = false;
+		resolveCurrentResponsibility();
 		search(null);
+	}
+
+	private void resolveCurrentResponsibility() {
+		currentResponsibilityName = "";
+		try {
+			if (userService == null || responsibilityService == null || facesUtil == null) {
+				return;
+			}
+			String nik = facesUtil.retrieveUserLogin();
+			if (StringUtils.isBlank(nik)) {
+				return;
+			}
+			User user = userService.getUserByNik(nik);
+			if (user == null || user.getResponsibilityId() == null) {
+				return;
+			}
+			Responsibility responsibility = responsibilityService.findById(user.getResponsibilityId());
+			if (responsibility != null) {
+				currentResponsibilityName = responsibility.getName();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	public boolean isShowAddButton() {
+		return !NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_CDU_CHECKER, currentResponsibilityName)
+				&& !NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_LEGAL, currentResponsibilityName)
+				&& !NotaryConstants.isResponsibility(NotaryConstants.RESPONSIBILITY_SPV_LEGAL, currentResponsibilityName);
 	}
 	
 	public void initList(){
@@ -265,6 +302,22 @@ public class NotaryBean extends CommonBean  implements Serializable {
 
 	public void setNotaryService(NotaryService notaryService) {
 		this.notaryService = notaryService;
+	}
+
+	public UserService getUserService() {
+		return userService;
+	}
+
+	public void setUserService(UserService userService) {
+		this.userService = userService;
+	}
+
+	public ResponsibilityService getResponsibilityService() {
+		return responsibilityService;
+	}
+
+	public void setResponsibilityService(ResponsibilityService responsibilityService) {
+		this.responsibilityService = responsibilityService;
 	}
 
 	public DBLazyDataModel<Notary> getTableModel() {
