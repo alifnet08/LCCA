@@ -1251,14 +1251,14 @@ public class TmpRmdEditBean extends CommonBean implements SelectorListener<Objec
 			String dueDate = "";
 			if (picFollowupId != null && picFollowupId.getRmdPicFollowupId() != null) {
 				token = Constants.encryptString(picFollowupId.getRmdPicFollowupId().toString());
-				//dueDate = (picFollowupId.getTargetDate() != null ? sdf.format(picFollowupId.getTargetDate()) : "");
-				System.out.println("picFollowupId - "+ dueDate);
+				// Use the target date of the same follow-up row referenced by the link,
+				// so the front end shows exactly the due date stated in the email.
+				dueDate = (picFollowupId.getTargetDate() != null ? sdf.format(picFollowupId.getTargetDate()) : "");
 			} else {
 				//token = Constants.encryptString(rmdId.toString());
 				//dueDate = tmpRmdNew.getDueDateDetails()!=null && tmpRmdNew.getDueDateDetails().size()>0 ?sdf.format(tmpRmdNew.getDueDateDetails().get(0).getDueDate()):"";
-				dueDate = sdf.format(tmpRmdNew.getRecurringStartDate());
+				dueDate = (tmpRmdNew.getRecurringStartDate() != null ? sdf.format(tmpRmdNew.getRecurringStartDate()) : "");
 			}
-			dueDate = sdf.format(tmpRmdNew.getRecurringStartDate());
 			String menuId = Constants.encryptString(Constants.MENU_ID_FOLLOWUP_CONFIRMATION_RMD);
 			String urlLink = pdHostName.getNameIn().concat("pages/regulatoryReportingFE/regulatoryReportingFEEdit.faces?token="+token+"&menuId="+menuId);
 			
