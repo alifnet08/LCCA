@@ -313,13 +313,6 @@ public class ReadXlsController implements Job {
                 
                 String[] data = line.split(cvsSplitBy);
 
-                if(data.length < 27){
-                	addLogDetail(logH, seq, LogDetail.MSG_TYPE_ERROR, location,
-                			"Jumlah kolom " + data.length + " tidak sesuai, minimal 27");
-                	i++;
-                	continue;
-                }
-
                 // Kolom baru pada index 13 hanya ditampung variabel lokal, tidak dimasukkan ke model User
                 String newColumn = data[13];
                 dataRow = dataRow + " Kolom Baru == " + newColumn + ", ";
