@@ -378,7 +378,17 @@ public class UserBean extends CommonBean implements Serializable {
                 
                 
                 String[] data = line.split(cvsSplitBy);
-                
+
+                if(data.length < 27){
+                	addLogDetail(logH, seq, LogDetail.MSG_TYPE_ERROR, location,
+                			"Jumlah kolom " + data.length + " tidak sesuai, minimal 27");
+                	i++;
+                	continue;
+                }
+
+                // Kolom baru pada index 13 hanya ditampung variabel lokal, tidak dimasukkan ke model User
+                String newColumn = data[13];
+                dataRow = dataRow + " Kolom Baru == " + newColumn + ", ";
 
                 if(!StringUtils.isEmpty(data[0])){
                 	dataRow = dataRow + " Nik == "+data[0]+", ";
@@ -437,10 +447,10 @@ public class UserBean extends CommonBean implements Serializable {
                 	dataRow = dataRow + " Directorate == "+data[12]+", ";
                 	user.setDirectorate(data[12]);
                 }
-                if(!StringUtils.isEmpty(data[13])){
-                	dataRow = dataRow + " PUK NIK == "+data[13]+", ";
-                	user.setPukNik(data[13]);
-                	user2.setNik(data[13]);
+                if(!StringUtils.isEmpty(data[14])){
+                	dataRow = dataRow + " PUK NIK == "+data[14]+", ";
+                	user.setPukNik(data[14]);
+                	user2.setNik(data[14]);
                 	/*try {
 						user2.setEmail(LDAPApi.getEmailByUserID(parameterDetailService,user2.getNik()));
 					} catch (NamingException e) {
@@ -451,51 +461,51 @@ public class UserBean extends CommonBean implements Serializable {
 					}*/
                 }
                 
-                if(!StringUtils.isEmpty(data[14])){
-                	dataRow = dataRow + " PUK Name == "+data[14]+", ";
-                	user2.setName(data[14]);
-                }
                 if(!StringUtils.isEmpty(data[15])){
-                	dataRow = dataRow + " PUK Job Id == "+data[15]+", ";
-                	user2.setJobId(new Long(data[15]));
+                	dataRow = dataRow + " PUK Name == "+data[15]+", ";
+                	user2.setName(data[15]);
                 }
                 if(!StringUtils.isEmpty(data[16])){
-                	dataRow = dataRow + " PUK Job Name == "+data[16]+", ";
-                	user2.setJobName(data[16]);
+                	dataRow = dataRow + " PUK Job Id == "+data[16]+", ";
+                	user2.setJobId(new Long(data[16]));
                 }
                 if(!StringUtils.isEmpty(data[17])){
-                	dataRow = dataRow + " PUK Position Id == "+data[17]+", ";
-                	user2.setPositionId(new Long(data[17]));
+                	dataRow = dataRow + " PUK Job Name == "+data[17]+", ";
+                	user2.setJobName(data[17]);
                 }
                 if(!StringUtils.isEmpty(data[18])){
-                	dataRow = dataRow + " PUK Position Name == "+data[18]+", ";
-                	user2.setPositionName(data[18]);
+                	dataRow = dataRow + " PUK Position Id == "+data[18]+", ";
+                	user2.setPositionId(new Long(data[18]));
                 }
                 if(!StringUtils.isEmpty(data[19])){
-                	dataRow = dataRow + " PUK Sub Area == "+data[19]+", ";
-                	user2.setSubArea(data[19]);
-                	user2.setBranchCode(data[19]);
+                	dataRow = dataRow + " PUK Position Name == "+data[19]+", ";
+                	user2.setPositionName(data[19]);
                 }
                 if(!StringUtils.isEmpty(data[20])){
-                	dataRow = dataRow + " PUK Sub Branch == "+data[20]+", ";
-                	user2.setSubBranch(data[19]);
+                	dataRow = dataRow + " PUK Sub Area == "+data[20]+", ";
+                	user2.setSubArea(data[20]);
+                	user2.setBranchCode(data[20]);
+                }
+                if(!StringUtils.isEmpty(data[21])){
+                	dataRow = dataRow + " PUK Sub Branch == "+data[21]+", ";
+                	user2.setSubBranch(data[20]);
                 }
                 /*if(!StringUtils.isEmpty(data[23])){
                 	dataRow = dataRow + " PUK Branch == "+data[23]+", ";
                 	user2.setBranch(data[23]);
                 }*/
-                if(!StringUtils.isEmpty(data[23])){
-                	dataRow = dataRow + " PUK Region == "+data[23]+", ";
-                	user2.setRegion(data[23]);
-                }
                 if(!StringUtils.isEmpty(data[24])){
-                	dataRow = dataRow + " PUK Division Name == "+data[24]+", ";
-                	user2.setDivisionName(data[24]);
-                	division.put(user.getDivisionName(),user.getDivisionName());
+                	dataRow = dataRow + " PUK Region == "+data[24]+", ";
+                	user2.setRegion(data[24]);
                 }
                 if(!StringUtils.isEmpty(data[25])){
-                	dataRow = dataRow + " PUK Directorate == "+data[25]+", ";
-                	user2.setDirectorate(data[25]);
+                	dataRow = dataRow + " PUK Division Name == "+data[25]+", ";
+                	user2.setDivisionName(data[25]);
+                	division.put(user.getDivisionName(),user.getDivisionName());
+                }
+                if(!StringUtils.isEmpty(data[26])){
+                	dataRow = dataRow + " PUK Directorate == "+data[26]+", ";
+                	user2.setDirectorate(data[26]);
                 }
                 
                 if(!StringUtils.isEmpty(user.getName())){
